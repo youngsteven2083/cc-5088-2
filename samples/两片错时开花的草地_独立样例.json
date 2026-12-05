@@ -1,0 +1,2419 @@
+{
+  "format": "pollination-sample/1",
+  "name": "两片错时开花的草地（独立样例）",
+  "scenario_id": "staggered_meadows",
+  "scenario_name": "两片错时开花的草地（独立样例）",
+  "saved_at": "2026-12-05T05:08:49+00:00",
+  "scenario": {
+    "schema": "pollination-scenario/1",
+    "id": "staggered_meadows",
+    "name": "两片错时开花的草地（独立样例）",
+    "description": "把两片错时开花的草地缩为西坡早花、东坡晚花两个地块、共 7 株花。逐季（2024 晴暖 / 2025 多雨）读出有效授粉连线并回看当季生效的栖地条件；可更换花期组合、释放常驻蜂群与花期最后一天抵达的新蜂群；所有结实均可经种子→访花→花粉负载→供体回查。该场景可存为独立样例，重开后回查输出。",
+    "pollen_ttl_days": 3,
+    "default_policy": "fcfs",
+    "species": [
+      {
+        "id": "clover",
+        "name": "白车轴草（同种可异株配对）",
+        "color": "#7cb342",
+        "self_compatible": false
+      },
+      {
+        "id": "trefoil",
+        "name": "百脉根（与白三叶兼容异株）",
+        "color": "#ffb300",
+        "self_compatible": false
+      },
+      {
+        "id": "buttercup",
+        "name": "毛茛（与上述物种不兼容）",
+        "color": "#ef5350",
+        "self_compatible": false
+      }
+    ],
+    "compatibility": {
+      "links": [
+        {
+          "a": "clover",
+          "b": "clover",
+          "ok": true,
+          "note": "同种不同植株可配对"
+        },
+        {
+          "a": "clover",
+          "b": "trefoil",
+          "ok": true,
+          "note": "兼容异株"
+        },
+        {
+          "a": "trefoil",
+          "b": "trefoil",
+          "ok": true,
+          "note": "同种不同植株可配对"
+        },
+        {
+          "a": "clover",
+          "b": "buttercup",
+          "ok": false,
+          "note": "物种不兼容"
+        },
+        {
+          "a": "trefoil",
+          "b": "buttercup",
+          "ok": false,
+          "note": "物种不兼容"
+        }
+      ]
+    },
+    "seasons": [
+      {
+        "id": "s_2024",
+        "name": "第一季 · 2024 晴暖错时",
+        "habitat": {
+          "id": "h_2024",
+          "name": "2024 春 · 晴暖微风",
+          "pollen_ttl_days": 4,
+          "rain_days": [],
+          "temperature_c": 22.5,
+          "wind_ms": 1.4,
+          "note": "晴暖微风，花粉寿命较长，当季时效 4 天，无雨日；早草地第0–4天、晚草地第3–8天错时重叠。"
+        },
+        "plots": [
+          {
+            "id": "plot_early",
+            "name": "早花草地 · 西坡",
+            "plants": [
+              {
+                "id": "E1",
+                "species_id": "clover",
+                "plot_id": "plot_early",
+                "name": "早草·白三叶 E1",
+                "slots": 2,
+                "pollen_doses": 3,
+                "x": 0.15,
+                "y": 0.28
+              },
+              {
+                "id": "E2",
+                "species_id": "clover",
+                "plot_id": "plot_early",
+                "name": "早草·白三叶 E2",
+                "slots": 1,
+                "pollen_doses": 3,
+                "x": 0.31,
+                "y": 0.52
+              },
+              {
+                "id": "E3",
+                "species_id": "buttercup",
+                "plot_id": "plot_early",
+                "name": "早草·毛茛 E3",
+                "slots": 1,
+                "pollen_doses": 2,
+                "x": 0.16,
+                "y": 0.77
+              }
+            ],
+            "x": 0.03,
+            "y": 0.08,
+            "w": 0.45,
+            "h": 0.86
+          },
+          {
+            "id": "plot_late",
+            "name": "晚花草地 · 东坡",
+            "plants": [
+              {
+                "id": "L1",
+                "species_id": "trefoil",
+                "plot_id": "plot_late",
+                "name": "晚草·百脉根 L1",
+                "slots": 2,
+                "pollen_doses": 3,
+                "x": 0.64,
+                "y": 0.26
+              },
+              {
+                "id": "L2",
+                "species_id": "trefoil",
+                "plot_id": "plot_late",
+                "name": "晚草·百脉根 L2",
+                "slots": 2,
+                "pollen_doses": 2,
+                "x": 0.8,
+                "y": 0.5
+              },
+              {
+                "id": "L3",
+                "species_id": "clover",
+                "plot_id": "plot_late",
+                "name": "晚草·白三叶 L3",
+                "slots": 1,
+                "pollen_doses": 3,
+                "x": 0.64,
+                "y": 0.74
+              },
+              {
+                "id": "L4",
+                "species_id": "trefoil",
+                "plot_id": "plot_late",
+                "name": "晚草·百脉根 L4（新蜂群落点）",
+                "slots": 1,
+                "pollen_doses": 2,
+                "x": 0.85,
+                "y": 0.82
+              }
+            ],
+            "x": 0.52,
+            "y": 0.08,
+            "w": 0.45,
+            "h": 0.86
+          }
+        ],
+        "bloom_windows": [
+          {
+            "plant_id": "E1",
+            "start_day": 0,
+            "end_day": 4
+          },
+          {
+            "plant_id": "E2",
+            "start_day": 0,
+            "end_day": 4
+          },
+          {
+            "plant_id": "E3",
+            "start_day": 0,
+            "end_day": 3
+          },
+          {
+            "plant_id": "L1",
+            "start_day": 3,
+            "end_day": 8
+          },
+          {
+            "plant_id": "L2",
+            "start_day": 3,
+            "end_day": 8
+          },
+          {
+            "plant_id": "L3",
+            "start_day": 4,
+            "end_day": 8
+          },
+          {
+            "plant_id": "L4",
+            "start_day": 3,
+            "end_day": 8
+          }
+        ]
+      },
+      {
+        "id": "s_2025",
+        "name": "第二季 · 2025 湿润多雨",
+        "habitat": {
+          "id": "h_2025",
+          "name": "2025 春 · 湿润多风",
+          "pollen_ttl_days": 2,
+          "rain_days": [
+            2,
+            6
+          ],
+          "temperature_c": 18.0,
+          "wind_ms": 3.2,
+          "note": "湿润多风：当季花粉时效缩短为 2 天；第 2、6 天为雨日，访花活动取消。早草地第0–2天、晚草地第5–8天，花期完全错开且间隔超过花粉时效。"
+        },
+        "plots": [
+          {
+            "id": "plot_early",
+            "name": "早花草地 · 西坡",
+            "plants": [
+              {
+                "id": "E1",
+                "species_id": "clover",
+                "plot_id": "plot_early",
+                "name": "早草·白三叶 E1",
+                "slots": 2,
+                "pollen_doses": 3,
+                "x": 0.15,
+                "y": 0.28
+              },
+              {
+                "id": "E2",
+                "species_id": "clover",
+                "plot_id": "plot_early",
+                "name": "早草·白三叶 E2",
+                "slots": 1,
+                "pollen_doses": 3,
+                "x": 0.31,
+                "y": 0.52
+              },
+              {
+                "id": "E3",
+                "species_id": "buttercup",
+                "plot_id": "plot_early",
+                "name": "早草·毛茛 E3",
+                "slots": 1,
+                "pollen_doses": 2,
+                "x": 0.16,
+                "y": 0.77
+              }
+            ],
+            "x": 0.03,
+            "y": 0.08,
+            "w": 0.45,
+            "h": 0.86
+          },
+          {
+            "id": "plot_late",
+            "name": "晚花草地 · 东坡",
+            "plants": [
+              {
+                "id": "L1",
+                "species_id": "trefoil",
+                "plot_id": "plot_late",
+                "name": "晚草·百脉根 L1",
+                "slots": 2,
+                "pollen_doses": 3,
+                "x": 0.64,
+                "y": 0.26
+              },
+              {
+                "id": "L2",
+                "species_id": "trefoil",
+                "plot_id": "plot_late",
+                "name": "晚草·百脉根 L2",
+                "slots": 2,
+                "pollen_doses": 2,
+                "x": 0.8,
+                "y": 0.5
+              },
+              {
+                "id": "L3",
+                "species_id": "clover",
+                "plot_id": "plot_late",
+                "name": "晚草·白三叶 L3",
+                "slots": 1,
+                "pollen_doses": 3,
+                "x": 0.64,
+                "y": 0.74
+              },
+              {
+                "id": "L4",
+                "species_id": "trefoil",
+                "plot_id": "plot_late",
+                "name": "晚草·百脉根 L4（新蜂群落点）",
+                "slots": 1,
+                "pollen_doses": 2,
+                "x": 0.85,
+                "y": 0.82
+              }
+            ],
+            "x": 0.52,
+            "y": 0.08,
+            "w": 0.45,
+            "h": 0.86
+          }
+        ],
+        "bloom_windows": [
+          {
+            "plant_id": "E1",
+            "start_day": 0,
+            "end_day": 2
+          },
+          {
+            "plant_id": "E2",
+            "start_day": 0,
+            "end_day": 2
+          },
+          {
+            "plant_id": "E3",
+            "start_day": 0,
+            "end_day": 1
+          },
+          {
+            "plant_id": "L1",
+            "start_day": 5,
+            "end_day": 8
+          },
+          {
+            "plant_id": "L2",
+            "start_day": 5,
+            "end_day": 8
+          },
+          {
+            "plant_id": "L3",
+            "start_day": 5,
+            "end_day": 8
+          },
+          {
+            "plant_id": "L4",
+            "start_day": 6,
+            "end_day": 8
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g_resident",
+        "name": "常驻蜂群（本地意蜂 B1–B4）",
+        "arrival_day": 0,
+        "description": "随季初释放的常驻访花群，路线跨两片错时草地。",
+        "pollinators": [
+          {
+            "id": "B1",
+            "name": "意蜂 B1",
+            "color": "#f9a825",
+            "route": [
+              {
+                "day": 0,
+                "plant_id": "E1"
+              },
+              {
+                "day": 1,
+                "plant_id": "E2"
+              },
+              {
+                "day": 2,
+                "plant_id": "E3"
+              },
+              {
+                "day": 3,
+                "plant_id": "L1"
+              },
+              {
+                "day": 5,
+                "plant_id": "L3"
+              },
+              {
+                "day": 7,
+                "plant_id": "L2"
+              }
+            ]
+          },
+          {
+            "id": "B2",
+            "name": "意蜂 B2",
+            "color": "#fb8c00",
+            "route": [
+              {
+                "day": 0,
+                "plant_id": "E2"
+              },
+              {
+                "day": 1,
+                "plant_id": "E1"
+              },
+              {
+                "day": 3,
+                "plant_id": "L1"
+              },
+              {
+                "day": 6,
+                "plant_id": "L2"
+              }
+            ]
+          },
+          {
+            "id": "B3",
+            "name": "意蜂 B3",
+            "color": "#fdd835",
+            "route": [
+              {
+                "day": 5,
+                "plant_id": "L3"
+              },
+              {
+                "day": 8,
+                "plant_id": "L2"
+              }
+            ]
+          },
+          {
+            "id": "B4",
+            "name": "意蜂 B4（长途跨期）",
+            "color": "#ffb300",
+            "route": [
+              {
+                "day": 0,
+                "plant_id": "E1"
+              },
+              {
+                "day": 6,
+                "plant_id": "L3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "g_swarm_last",
+        "name": "末日新蜂群（第8天抵达 S1/S2）",
+        "arrival_day": 8,
+        "description": "花期最后一天（第8天）抵达的新蜂群；S1 经 L2 采粉后落访 L4，S2 经 L1 采粉后争夺 L4 的唯一花位。",
+        "pollinators": [
+          {
+            "id": "S1",
+            "name": "新蜂 S1",
+            "color": "#ec407a",
+            "route": [
+              {
+                "day": 8,
+                "plant_id": "L2"
+              },
+              {
+                "day": 8,
+                "plant_id": "L4"
+              }
+            ]
+          },
+          {
+            "id": "S2",
+            "name": "新蜂 S2",
+            "color": "#d81b60",
+            "route": [
+              {
+                "day": 8,
+                "plant_id": "L1"
+              },
+              {
+                "day": 8,
+                "plant_id": "L4"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "combos": [
+      {
+        "id": "combo_overlap",
+        "name": "花期重叠组合（两片草地同期开花）",
+        "description": "所有植株在第0–8天同期开花，错时屏障消失，连线数量显著增加。",
+        "windows_by_season": {
+          "s_2024": [
+            {
+              "plant_id": "E1",
+              "start_day": 0,
+              "end_day": 8
+            },
+            {
+              "plant_id": "E2",
+              "start_day": 0,
+              "end_day": 8
+            },
+            {
+              "plant_id": "E3",
+              "start_day": 0,
+              "end_day": 8
+            },
+            {
+              "plant_id": "L1",
+              "start_day": 0,
+              "end_day": 8
+            },
+            {
+              "plant_id": "L2",
+              "start_day": 0,
+              "end_day": 8
+            },
+            {
+              "plant_id": "L3",
+              "start_day": 0,
+              "end_day": 8
+            },
+            {
+              "plant_id": "L4",
+              "start_day": 0,
+              "end_day": 8
+            }
+          ],
+          "s_2025": [
+            {
+              "plant_id": "E1",
+              "start_day": 0,
+              "end_day": 8
+            },
+            {
+              "plant_id": "E2",
+              "start_day": 0,
+              "end_day": 8
+            },
+            {
+              "plant_id": "E3",
+              "start_day": 0,
+              "end_day": 8
+            },
+            {
+              "plant_id": "L1",
+              "start_day": 0,
+              "end_day": 8
+            },
+            {
+              "plant_id": "L2",
+              "start_day": 0,
+              "end_day": 8
+            },
+            {
+              "plant_id": "L3",
+              "start_day": 0,
+              "end_day": 8
+            },
+            {
+              "plant_id": "L4",
+              "start_day": 0,
+              "end_day": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "combo_reversed",
+        "name": "反向错时组合（早晚花期互换）",
+        "description": "早花地块改为晚开、晚花地块改为早开，原有路线与花期窗口大面积错位。",
+        "windows_by_season": {
+          "s_2024": [
+            {
+              "plant_id": "E1",
+              "start_day": 5,
+              "end_day": 8
+            },
+            {
+              "plant_id": "E2",
+              "start_day": 5,
+              "end_day": 8
+            },
+            {
+              "plant_id": "E3",
+              "start_day": 5,
+              "end_day": 7
+            },
+            {
+              "plant_id": "L1",
+              "start_day": 0,
+              "end_day": 3
+            },
+            {
+              "plant_id": "L2",
+              "start_day": 0,
+              "end_day": 3
+            },
+            {
+              "plant_id": "L3",
+              "start_day": 0,
+              "end_day": 4
+            },
+            {
+              "plant_id": "L4",
+              "start_day": 0,
+              "end_day": 2
+            }
+          ],
+          "s_2025": [
+            {
+              "plant_id": "E1",
+              "start_day": 5,
+              "end_day": 8
+            },
+            {
+              "plant_id": "E2",
+              "start_day": 5,
+              "end_day": 8
+            },
+            {
+              "plant_id": "E3",
+              "start_day": 5,
+              "end_day": 6
+            },
+            {
+              "plant_id": "L1",
+              "start_day": 0,
+              "end_day": 3
+            },
+            {
+              "plant_id": "L2",
+              "start_day": 0,
+              "end_day": 3
+            },
+            {
+              "plant_id": "L3",
+              "start_day": 0,
+              "end_day": 4
+            },
+            {
+              "plant_id": "L4",
+              "start_day": 0,
+              "end_day": 2
+            }
+          ]
+        }
+      }
+    ],
+    "practice": null
+  },
+  "result": {
+    "result_version": "pollination-result/1",
+    "scenario_id": "staggered_meadows",
+    "scenario_name": "两片错时开花的草地（独立样例）",
+    "policy": "fcfs",
+    "combo_id": null,
+    "released_group_ids": [
+      "g_resident",
+      "g_swarm_last"
+    ],
+    "seasons": [
+      {
+        "season_id": "s_2024",
+        "season_name": "第一季 · 2024 晴暖错时",
+        "combo_id": null,
+        "policy": "fcfs",
+        "habitat": {
+          "id": "h_2024",
+          "name": "2024 春 · 晴暖微风",
+          "pollen_ttl_days": 4,
+          "rain_days": [],
+          "temperature_c": 22.5,
+          "wind_ms": 1.4,
+          "note": "晴暖微风，花粉寿命较长，当季时效 4 天，无雨日；早草地第0–4天、晚草地第3–8天错时重叠。"
+        },
+        "effective_ttl_days": 4,
+        "windows": [
+          {
+            "plant_id": "E1",
+            "start_day": 0,
+            "end_day": 4,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true,
+              "3": true,
+              "4": true
+            }
+          },
+          {
+            "plant_id": "E2",
+            "start_day": 0,
+            "end_day": 4,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true,
+              "3": true,
+              "4": true
+            }
+          },
+          {
+            "plant_id": "E3",
+            "start_day": 0,
+            "end_day": 3,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true,
+              "3": true
+            }
+          },
+          {
+            "plant_id": "L1",
+            "start_day": 3,
+            "end_day": 8,
+            "in_bloom_map": {
+              "3": true,
+              "4": true,
+              "5": true,
+              "6": true,
+              "7": true,
+              "8": true
+            }
+          },
+          {
+            "plant_id": "L2",
+            "start_day": 3,
+            "end_day": 8,
+            "in_bloom_map": {
+              "3": true,
+              "4": true,
+              "5": true,
+              "6": true,
+              "7": true,
+              "8": true
+            }
+          },
+          {
+            "plant_id": "L3",
+            "start_day": 4,
+            "end_day": 8,
+            "in_bloom_map": {
+              "4": true,
+              "5": true,
+              "6": true,
+              "7": true,
+              "8": true
+            }
+          },
+          {
+            "plant_id": "L4",
+            "start_day": 3,
+            "end_day": 8,
+            "in_bloom_map": {
+              "3": true,
+              "4": true,
+              "5": true,
+              "6": true,
+              "7": true,
+              "8": true
+            }
+          }
+        ],
+        "visits": [
+          {
+            "visit_id": "V-s_2024-001",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "day": 0,
+            "order": 0,
+            "plant_id": "E1",
+            "plant_name": "早草·白三叶 E1",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2024-002",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "group_id": "g_resident",
+            "day": 0,
+            "order": 6,
+            "plant_id": "E2",
+            "plant_name": "早草·白三叶 E2",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2024-003",
+            "pollinator_id": "B4",
+            "pollinator_name": "意蜂 B4（长途跨期）",
+            "group_id": "g_resident",
+            "day": 0,
+            "order": 12,
+            "plant_id": "E1",
+            "plant_name": "早草·白三叶 E1",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2024-004",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "day": 1,
+            "order": 1,
+            "plant_id": "E2",
+            "plant_name": "早草·白三叶 E2",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 早草·白三叶 E2 第 1 个有效花位，使用负载 L-s_2024-001（供体 早草·白三叶 E1）",
+            "candidate_load_ids": [
+              "L-s_2024-001"
+            ],
+            "load_id": "L-s_2024-001",
+            "edge_id": "E-s_2024-0001"
+          },
+          {
+            "visit_id": "V-s_2024-005",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "group_id": "g_resident",
+            "day": 1,
+            "order": 7,
+            "plant_id": "E1",
+            "plant_name": "早草·白三叶 E1",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 早草·白三叶 E1 第 1 个有效花位，使用负载 L-s_2024-002（供体 早草·白三叶 E2）",
+            "candidate_load_ids": [
+              "L-s_2024-002"
+            ],
+            "load_id": "L-s_2024-002",
+            "edge_id": "E-s_2024-0002"
+          },
+          {
+            "visit_id": "V-s_2024-006",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "day": 2,
+            "order": 2,
+            "plant_id": "E3",
+            "plant_name": "早草·毛茛 E3",
+            "species_id": "buttercup",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "incompatible",
+            "detail": "新鲜花粉的供体物种与受体不兼容",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2024-007",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "day": 3,
+            "order": 3,
+            "plant_id": "L1",
+            "plant_name": "晚草·百脉根 L1",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 晚草·百脉根 L1 第 1 个有效花位，使用负载 L-s_2024-004（供体 早草·白三叶 E2）",
+            "candidate_load_ids": [
+              "L-s_2024-001",
+              "L-s_2024-004"
+            ],
+            "load_id": "L-s_2024-004",
+            "edge_id": "E-s_2024-0003"
+          },
+          {
+            "visit_id": "V-s_2024-008",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "group_id": "g_resident",
+            "day": 3,
+            "order": 8,
+            "plant_id": "L1",
+            "plant_name": "晚草·百脉根 L1",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 晚草·百脉根 L1 第 2 个有效花位，使用负载 L-s_2024-005（供体 早草·白三叶 E1）",
+            "candidate_load_ids": [
+              "L-s_2024-002",
+              "L-s_2024-005"
+            ],
+            "load_id": "L-s_2024-005",
+            "edge_id": "E-s_2024-0004"
+          },
+          {
+            "visit_id": "V-s_2024-009",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "day": 5,
+            "order": 4,
+            "plant_id": "L3",
+            "plant_name": "晚草·白三叶 L3",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 晚草·白三叶 L3 第 1 个有效花位，使用负载 L-s_2024-007（供体 晚草·百脉根 L1）",
+            "candidate_load_ids": [
+              "L-s_2024-007"
+            ],
+            "load_id": "L-s_2024-007",
+            "edge_id": "E-s_2024-0005"
+          },
+          {
+            "visit_id": "V-s_2024-010",
+            "pollinator_id": "B3",
+            "pollinator_name": "意蜂 B3",
+            "group_id": "g_resident",
+            "day": 5,
+            "order": 10,
+            "plant_id": "L3",
+            "plant_name": "晚草·白三叶 L3",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2024-011",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "group_id": "g_resident",
+            "day": 6,
+            "order": 9,
+            "plant_id": "L2",
+            "plant_name": "晚草·百脉根 L2",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 晚草·百脉根 L2 第 1 个有效花位，使用负载 L-s_2024-008（供体 晚草·百脉根 L1）",
+            "candidate_load_ids": [
+              "L-s_2024-008"
+            ],
+            "load_id": "L-s_2024-008",
+            "edge_id": "E-s_2024-0006"
+          },
+          {
+            "visit_id": "V-s_2024-012",
+            "pollinator_id": "B4",
+            "pollinator_name": "意蜂 B4（长途跨期）",
+            "group_id": "g_resident",
+            "day": 6,
+            "order": 13,
+            "plant_id": "L3",
+            "plant_name": "晚草·白三叶 L3",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "pollen_expired",
+            "detail": "携带的全部花粉负载均已超过时效边界",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2024-013",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "day": 7,
+            "order": 5,
+            "plant_id": "L2",
+            "plant_name": "晚草·百脉根 L2",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 晚草·百脉根 L2 第 2 个有效花位，使用负载 L-s_2024-009（供体 晚草·白三叶 L3）",
+            "candidate_load_ids": [
+              "L-s_2024-009"
+            ],
+            "load_id": "L-s_2024-009",
+            "edge_id": "E-s_2024-0007"
+          },
+          {
+            "visit_id": "V-s_2024-014",
+            "pollinator_id": "B3",
+            "pollinator_name": "意蜂 B3",
+            "group_id": "g_resident",
+            "day": 8,
+            "order": 11,
+            "plant_id": "L2",
+            "plant_name": "晚草·百脉根 L2",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "slot_full",
+            "detail": "晚草·百脉根 L2 的有效花位已全部占用",
+            "candidate_load_ids": [
+              "L-s_2024-010"
+            ],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2024-015",
+            "pollinator_id": "S1",
+            "pollinator_name": "新蜂 S1",
+            "group_id": "g_swarm_last",
+            "day": 8,
+            "order": 14,
+            "plant_id": "L2",
+            "plant_name": "晚草·百脉根 L2",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2024-016",
+            "pollinator_id": "S1",
+            "pollinator_name": "新蜂 S1",
+            "group_id": "g_swarm_last",
+            "day": 8,
+            "order": 15,
+            "plant_id": "L4",
+            "plant_name": "晚草·百脉根 L4（新蜂群落点）",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 晚草·百脉根 L4（新蜂群落点） 第 1 个有效花位，使用负载 L-s_2024-015（供体 晚草·百脉根 L2）",
+            "candidate_load_ids": [
+              "L-s_2024-015"
+            ],
+            "load_id": "L-s_2024-015",
+            "edge_id": "E-s_2024-0008"
+          },
+          {
+            "visit_id": "V-s_2024-017",
+            "pollinator_id": "S2",
+            "pollinator_name": "新蜂 S2",
+            "group_id": "g_swarm_last",
+            "day": 8,
+            "order": 16,
+            "plant_id": "L1",
+            "plant_name": "晚草·百脉根 L1",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2024-018",
+            "pollinator_id": "S2",
+            "pollinator_name": "新蜂 S2",
+            "group_id": "g_swarm_last",
+            "day": 8,
+            "order": 17,
+            "plant_id": "L4",
+            "plant_name": "晚草·百脉根 L4（新蜂群落点）",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "slot_full",
+            "detail": "晚草·百脉根 L4（新蜂群落点） 的有效花位已全部占用",
+            "candidate_load_ids": [
+              "L-s_2024-017"
+            ],
+            "load_id": null,
+            "edge_id": null
+          }
+        ],
+        "loads": [
+          {
+            "load_id": "L-s_2024-001",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "source_plant_id": "E1",
+            "source_plant_name": "早草·白三叶 E1",
+            "source_species_id": "clover",
+            "collected_day": 0,
+            "ttl_days": 4,
+            "doses": 3,
+            "doses_remaining": 2,
+            "expired_day": 4
+          },
+          {
+            "load_id": "L-s_2024-002",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "source_plant_id": "E2",
+            "source_plant_name": "早草·白三叶 E2",
+            "source_species_id": "clover",
+            "collected_day": 0,
+            "ttl_days": 4,
+            "doses": 3,
+            "doses_remaining": 2,
+            "expired_day": 4
+          },
+          {
+            "load_id": "L-s_2024-003",
+            "pollinator_id": "B4",
+            "pollinator_name": "意蜂 B4（长途跨期）",
+            "source_plant_id": "E1",
+            "source_plant_name": "早草·白三叶 E1",
+            "source_species_id": "clover",
+            "collected_day": 0,
+            "ttl_days": 4,
+            "doses": 3,
+            "doses_remaining": 3,
+            "expired_day": 4
+          },
+          {
+            "load_id": "L-s_2024-004",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "source_plant_id": "E2",
+            "source_plant_name": "早草·白三叶 E2",
+            "source_species_id": "clover",
+            "collected_day": 1,
+            "ttl_days": 4,
+            "doses": 3,
+            "doses_remaining": 2,
+            "expired_day": 5
+          },
+          {
+            "load_id": "L-s_2024-005",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "source_plant_id": "E1",
+            "source_plant_name": "早草·白三叶 E1",
+            "source_species_id": "clover",
+            "collected_day": 1,
+            "ttl_days": 4,
+            "doses": 3,
+            "doses_remaining": 2,
+            "expired_day": 5
+          },
+          {
+            "load_id": "L-s_2024-006",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "source_plant_id": "E3",
+            "source_plant_name": "早草·毛茛 E3",
+            "source_species_id": "buttercup",
+            "collected_day": 2,
+            "ttl_days": 4,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 6
+          },
+          {
+            "load_id": "L-s_2024-007",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "source_plant_id": "L1",
+            "source_plant_name": "晚草·百脉根 L1",
+            "source_species_id": "trefoil",
+            "collected_day": 3,
+            "ttl_days": 4,
+            "doses": 3,
+            "doses_remaining": 2,
+            "expired_day": 7
+          },
+          {
+            "load_id": "L-s_2024-008",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "source_plant_id": "L1",
+            "source_plant_name": "晚草·百脉根 L1",
+            "source_species_id": "trefoil",
+            "collected_day": 3,
+            "ttl_days": 4,
+            "doses": 3,
+            "doses_remaining": 2,
+            "expired_day": 7
+          },
+          {
+            "load_id": "L-s_2024-009",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "source_plant_id": "L3",
+            "source_plant_name": "晚草·白三叶 L3",
+            "source_species_id": "clover",
+            "collected_day": 5,
+            "ttl_days": 4,
+            "doses": 3,
+            "doses_remaining": 2,
+            "expired_day": 9
+          },
+          {
+            "load_id": "L-s_2024-010",
+            "pollinator_id": "B3",
+            "pollinator_name": "意蜂 B3",
+            "source_plant_id": "L3",
+            "source_plant_name": "晚草·白三叶 L3",
+            "source_species_id": "clover",
+            "collected_day": 5,
+            "ttl_days": 4,
+            "doses": 3,
+            "doses_remaining": 3,
+            "expired_day": 9
+          },
+          {
+            "load_id": "L-s_2024-011",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "source_plant_id": "L2",
+            "source_plant_name": "晚草·百脉根 L2",
+            "source_species_id": "trefoil",
+            "collected_day": 6,
+            "ttl_days": 4,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 10
+          },
+          {
+            "load_id": "L-s_2024-012",
+            "pollinator_id": "B4",
+            "pollinator_name": "意蜂 B4（长途跨期）",
+            "source_plant_id": "L3",
+            "source_plant_name": "晚草·白三叶 L3",
+            "source_species_id": "clover",
+            "collected_day": 6,
+            "ttl_days": 4,
+            "doses": 3,
+            "doses_remaining": 3,
+            "expired_day": 10
+          },
+          {
+            "load_id": "L-s_2024-013",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "source_plant_id": "L2",
+            "source_plant_name": "晚草·百脉根 L2",
+            "source_species_id": "trefoil",
+            "collected_day": 7,
+            "ttl_days": 4,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 11
+          },
+          {
+            "load_id": "L-s_2024-014",
+            "pollinator_id": "B3",
+            "pollinator_name": "意蜂 B3",
+            "source_plant_id": "L2",
+            "source_plant_name": "晚草·百脉根 L2",
+            "source_species_id": "trefoil",
+            "collected_day": 8,
+            "ttl_days": 4,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 12
+          },
+          {
+            "load_id": "L-s_2024-015",
+            "pollinator_id": "S1",
+            "pollinator_name": "新蜂 S1",
+            "source_plant_id": "L2",
+            "source_plant_name": "晚草·百脉根 L2",
+            "source_species_id": "trefoil",
+            "collected_day": 8,
+            "ttl_days": 4,
+            "doses": 2,
+            "doses_remaining": 1,
+            "expired_day": 12
+          },
+          {
+            "load_id": "L-s_2024-016",
+            "pollinator_id": "S1",
+            "pollinator_name": "新蜂 S1",
+            "source_plant_id": "L4",
+            "source_plant_name": "晚草·百脉根 L4（新蜂群落点）",
+            "source_species_id": "trefoil",
+            "collected_day": 8,
+            "ttl_days": 4,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 12
+          },
+          {
+            "load_id": "L-s_2024-017",
+            "pollinator_id": "S2",
+            "pollinator_name": "新蜂 S2",
+            "source_plant_id": "L1",
+            "source_plant_name": "晚草·百脉根 L1",
+            "source_species_id": "trefoil",
+            "collected_day": 8,
+            "ttl_days": 4,
+            "doses": 3,
+            "doses_remaining": 3,
+            "expired_day": 12
+          },
+          {
+            "load_id": "L-s_2024-018",
+            "pollinator_id": "S2",
+            "pollinator_name": "新蜂 S2",
+            "source_plant_id": "L4",
+            "source_plant_name": "晚草·百脉根 L4（新蜂群落点）",
+            "source_species_id": "trefoil",
+            "collected_day": 8,
+            "ttl_days": 4,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 12
+          }
+        ],
+        "edges": [
+          {
+            "edge_id": "E-s_2024-0001",
+            "season_id": "s_2024",
+            "day": 1,
+            "order": 1,
+            "visit_id": "V-s_2024-004",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "donor_plant_id": "E1",
+            "donor_plant_name": "早草·白三叶 E1",
+            "donor_species_id": "clover",
+            "recipient_plant_id": "E2",
+            "recipient_plant_name": "早草·白三叶 E2",
+            "recipient_species_id": "clover",
+            "slot_index": 0,
+            "load_id": "L-s_2024-001",
+            "collected_day": 0,
+            "pollen_age_days": 1,
+            "ttl_days": 4,
+            "policy": "fcfs",
+            "seed_id": "SD-s_2024-0001"
+          },
+          {
+            "edge_id": "E-s_2024-0002",
+            "season_id": "s_2024",
+            "day": 1,
+            "order": 7,
+            "visit_id": "V-s_2024-005",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "group_id": "g_resident",
+            "donor_plant_id": "E2",
+            "donor_plant_name": "早草·白三叶 E2",
+            "donor_species_id": "clover",
+            "recipient_plant_id": "E1",
+            "recipient_plant_name": "早草·白三叶 E1",
+            "recipient_species_id": "clover",
+            "slot_index": 0,
+            "load_id": "L-s_2024-002",
+            "collected_day": 0,
+            "pollen_age_days": 1,
+            "ttl_days": 4,
+            "policy": "fcfs",
+            "seed_id": "SD-s_2024-0002"
+          },
+          {
+            "edge_id": "E-s_2024-0003",
+            "season_id": "s_2024",
+            "day": 3,
+            "order": 3,
+            "visit_id": "V-s_2024-007",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "donor_plant_id": "E2",
+            "donor_plant_name": "早草·白三叶 E2",
+            "donor_species_id": "clover",
+            "recipient_plant_id": "L1",
+            "recipient_plant_name": "晚草·百脉根 L1",
+            "recipient_species_id": "trefoil",
+            "slot_index": 0,
+            "load_id": "L-s_2024-004",
+            "collected_day": 1,
+            "pollen_age_days": 2,
+            "ttl_days": 4,
+            "policy": "fcfs",
+            "seed_id": "SD-s_2024-0003"
+          },
+          {
+            "edge_id": "E-s_2024-0004",
+            "season_id": "s_2024",
+            "day": 3,
+            "order": 8,
+            "visit_id": "V-s_2024-008",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "group_id": "g_resident",
+            "donor_plant_id": "E1",
+            "donor_plant_name": "早草·白三叶 E1",
+            "donor_species_id": "clover",
+            "recipient_plant_id": "L1",
+            "recipient_plant_name": "晚草·百脉根 L1",
+            "recipient_species_id": "trefoil",
+            "slot_index": 1,
+            "load_id": "L-s_2024-005",
+            "collected_day": 1,
+            "pollen_age_days": 2,
+            "ttl_days": 4,
+            "policy": "fcfs",
+            "seed_id": "SD-s_2024-0004"
+          },
+          {
+            "edge_id": "E-s_2024-0005",
+            "season_id": "s_2024",
+            "day": 5,
+            "order": 4,
+            "visit_id": "V-s_2024-009",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "donor_plant_id": "L1",
+            "donor_plant_name": "晚草·百脉根 L1",
+            "donor_species_id": "trefoil",
+            "recipient_plant_id": "L3",
+            "recipient_plant_name": "晚草·白三叶 L3",
+            "recipient_species_id": "clover",
+            "slot_index": 0,
+            "load_id": "L-s_2024-007",
+            "collected_day": 3,
+            "pollen_age_days": 2,
+            "ttl_days": 4,
+            "policy": "fcfs",
+            "seed_id": "SD-s_2024-0005"
+          },
+          {
+            "edge_id": "E-s_2024-0006",
+            "season_id": "s_2024",
+            "day": 6,
+            "order": 9,
+            "visit_id": "V-s_2024-011",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "group_id": "g_resident",
+            "donor_plant_id": "L1",
+            "donor_plant_name": "晚草·百脉根 L1",
+            "donor_species_id": "trefoil",
+            "recipient_plant_id": "L2",
+            "recipient_plant_name": "晚草·百脉根 L2",
+            "recipient_species_id": "trefoil",
+            "slot_index": 0,
+            "load_id": "L-s_2024-008",
+            "collected_day": 3,
+            "pollen_age_days": 3,
+            "ttl_days": 4,
+            "policy": "fcfs",
+            "seed_id": "SD-s_2024-0006"
+          },
+          {
+            "edge_id": "E-s_2024-0007",
+            "season_id": "s_2024",
+            "day": 7,
+            "order": 5,
+            "visit_id": "V-s_2024-013",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "donor_plant_id": "L3",
+            "donor_plant_name": "晚草·白三叶 L3",
+            "donor_species_id": "clover",
+            "recipient_plant_id": "L2",
+            "recipient_plant_name": "晚草·百脉根 L2",
+            "recipient_species_id": "trefoil",
+            "slot_index": 1,
+            "load_id": "L-s_2024-009",
+            "collected_day": 5,
+            "pollen_age_days": 2,
+            "ttl_days": 4,
+            "policy": "fcfs",
+            "seed_id": "SD-s_2024-0007"
+          },
+          {
+            "edge_id": "E-s_2024-0008",
+            "season_id": "s_2024",
+            "day": 8,
+            "order": 15,
+            "visit_id": "V-s_2024-016",
+            "pollinator_id": "S1",
+            "pollinator_name": "新蜂 S1",
+            "group_id": "g_swarm_last",
+            "donor_plant_id": "L2",
+            "donor_plant_name": "晚草·百脉根 L2",
+            "donor_species_id": "trefoil",
+            "recipient_plant_id": "L4",
+            "recipient_plant_name": "晚草·百脉根 L4（新蜂群落点）",
+            "recipient_species_id": "trefoil",
+            "slot_index": 0,
+            "load_id": "L-s_2024-015",
+            "collected_day": 8,
+            "pollen_age_days": 0,
+            "ttl_days": 4,
+            "policy": "fcfs",
+            "seed_id": "SD-s_2024-0008"
+          }
+        ],
+        "seeds": [
+          {
+            "seed_id": "SD-s_2024-0001",
+            "edge_id": "E-s_2024-0001",
+            "season_id": "s_2024",
+            "recipient_plant_id": "E2",
+            "recipient_plant_name": "早草·白三叶 E2",
+            "slot_index": 0,
+            "donor_plant_id": "E1",
+            "donor_plant_name": "早草·白三叶 E1",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "visit_id": "V-s_2024-004",
+            "day": 1
+          },
+          {
+            "seed_id": "SD-s_2024-0002",
+            "edge_id": "E-s_2024-0002",
+            "season_id": "s_2024",
+            "recipient_plant_id": "E1",
+            "recipient_plant_name": "早草·白三叶 E1",
+            "slot_index": 0,
+            "donor_plant_id": "E2",
+            "donor_plant_name": "早草·白三叶 E2",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "visit_id": "V-s_2024-005",
+            "day": 1
+          },
+          {
+            "seed_id": "SD-s_2024-0003",
+            "edge_id": "E-s_2024-0003",
+            "season_id": "s_2024",
+            "recipient_plant_id": "L1",
+            "recipient_plant_name": "晚草·百脉根 L1",
+            "slot_index": 0,
+            "donor_plant_id": "E2",
+            "donor_plant_name": "早草·白三叶 E2",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "visit_id": "V-s_2024-007",
+            "day": 3
+          },
+          {
+            "seed_id": "SD-s_2024-0004",
+            "edge_id": "E-s_2024-0004",
+            "season_id": "s_2024",
+            "recipient_plant_id": "L1",
+            "recipient_plant_name": "晚草·百脉根 L1",
+            "slot_index": 1,
+            "donor_plant_id": "E1",
+            "donor_plant_name": "早草·白三叶 E1",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "visit_id": "V-s_2024-008",
+            "day": 3
+          },
+          {
+            "seed_id": "SD-s_2024-0005",
+            "edge_id": "E-s_2024-0005",
+            "season_id": "s_2024",
+            "recipient_plant_id": "L3",
+            "recipient_plant_name": "晚草·白三叶 L3",
+            "slot_index": 0,
+            "donor_plant_id": "L1",
+            "donor_plant_name": "晚草·百脉根 L1",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "visit_id": "V-s_2024-009",
+            "day": 5
+          },
+          {
+            "seed_id": "SD-s_2024-0006",
+            "edge_id": "E-s_2024-0006",
+            "season_id": "s_2024",
+            "recipient_plant_id": "L2",
+            "recipient_plant_name": "晚草·百脉根 L2",
+            "slot_index": 0,
+            "donor_plant_id": "L1",
+            "donor_plant_name": "晚草·百脉根 L1",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "visit_id": "V-s_2024-011",
+            "day": 6
+          },
+          {
+            "seed_id": "SD-s_2024-0007",
+            "edge_id": "E-s_2024-0007",
+            "season_id": "s_2024",
+            "recipient_plant_id": "L2",
+            "recipient_plant_name": "晚草·百脉根 L2",
+            "slot_index": 1,
+            "donor_plant_id": "L3",
+            "donor_plant_name": "晚草·白三叶 L3",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "visit_id": "V-s_2024-013",
+            "day": 7
+          },
+          {
+            "seed_id": "SD-s_2024-0008",
+            "edge_id": "E-s_2024-0008",
+            "season_id": "s_2024",
+            "recipient_plant_id": "L4",
+            "recipient_plant_name": "晚草·百脉根 L4（新蜂群落点）",
+            "slot_index": 0,
+            "donor_plant_id": "L2",
+            "donor_plant_name": "晚草·百脉根 L2",
+            "pollinator_id": "S1",
+            "pollinator_name": "新蜂 S1",
+            "visit_id": "V-s_2024-016",
+            "day": 8
+          }
+        ],
+        "stats": {
+          "visit_total": 18,
+          "effective_edges": 8,
+          "seeds": 8,
+          "loads_collected": 18,
+          "pollen_doses_total": 47,
+          "pollen_doses_consumed": 8,
+          "pollen_doses_remaining": 39,
+          "reason_counts": {
+            "no_pollen": 6,
+            "effective": 8,
+            "incompatible": 1,
+            "pollen_expired": 1,
+            "slot_full": 2
+          }
+        },
+        "notes": [
+          "当季栖地覆盖花粉时效为 4 天",
+          "花期最后一天为第 8 天（含当日抵达的新蜂群）"
+        ]
+      },
+      {
+        "season_id": "s_2025",
+        "season_name": "第二季 · 2025 湿润多雨",
+        "combo_id": null,
+        "policy": "fcfs",
+        "habitat": {
+          "id": "h_2025",
+          "name": "2025 春 · 湿润多风",
+          "pollen_ttl_days": 2,
+          "rain_days": [
+            2,
+            6
+          ],
+          "temperature_c": 18.0,
+          "wind_ms": 3.2,
+          "note": "湿润多风：当季花粉时效缩短为 2 天；第 2、6 天为雨日，访花活动取消。早草地第0–2天、晚草地第5–8天，花期完全错开且间隔超过花粉时效。"
+        },
+        "effective_ttl_days": 2,
+        "windows": [
+          {
+            "plant_id": "E1",
+            "start_day": 0,
+            "end_day": 2,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true
+            }
+          },
+          {
+            "plant_id": "E2",
+            "start_day": 0,
+            "end_day": 2,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true
+            }
+          },
+          {
+            "plant_id": "E3",
+            "start_day": 0,
+            "end_day": 1,
+            "in_bloom_map": {
+              "0": true,
+              "1": true
+            }
+          },
+          {
+            "plant_id": "L1",
+            "start_day": 5,
+            "end_day": 8,
+            "in_bloom_map": {
+              "5": true,
+              "6": true,
+              "7": true,
+              "8": true
+            }
+          },
+          {
+            "plant_id": "L2",
+            "start_day": 5,
+            "end_day": 8,
+            "in_bloom_map": {
+              "5": true,
+              "6": true,
+              "7": true,
+              "8": true
+            }
+          },
+          {
+            "plant_id": "L3",
+            "start_day": 5,
+            "end_day": 8,
+            "in_bloom_map": {
+              "5": true,
+              "6": true,
+              "7": true,
+              "8": true
+            }
+          },
+          {
+            "plant_id": "L4",
+            "start_day": 6,
+            "end_day": 8,
+            "in_bloom_map": {
+              "6": true,
+              "7": true,
+              "8": true
+            }
+          }
+        ],
+        "visits": [
+          {
+            "visit_id": "V-s_2025-001",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "day": 0,
+            "order": 0,
+            "plant_id": "E1",
+            "plant_name": "早草·白三叶 E1",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2025-002",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "group_id": "g_resident",
+            "day": 0,
+            "order": 6,
+            "plant_id": "E2",
+            "plant_name": "早草·白三叶 E2",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2025-003",
+            "pollinator_id": "B4",
+            "pollinator_name": "意蜂 B4（长途跨期）",
+            "group_id": "g_resident",
+            "day": 0,
+            "order": 12,
+            "plant_id": "E1",
+            "plant_name": "早草·白三叶 E1",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2025-004",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "day": 1,
+            "order": 1,
+            "plant_id": "E2",
+            "plant_name": "早草·白三叶 E2",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 早草·白三叶 E2 第 1 个有效花位，使用负载 L-s_2025-001（供体 早草·白三叶 E1）",
+            "candidate_load_ids": [
+              "L-s_2025-001"
+            ],
+            "load_id": "L-s_2025-001",
+            "edge_id": "E-s_2025-0001"
+          },
+          {
+            "visit_id": "V-s_2025-005",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "group_id": "g_resident",
+            "day": 1,
+            "order": 7,
+            "plant_id": "E1",
+            "plant_name": "早草·白三叶 E1",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 早草·白三叶 E1 第 1 个有效花位，使用负载 L-s_2025-002（供体 早草·白三叶 E2）",
+            "candidate_load_ids": [
+              "L-s_2025-002"
+            ],
+            "load_id": "L-s_2025-002",
+            "edge_id": "E-s_2025-0002"
+          },
+          {
+            "visit_id": "V-s_2025-006",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "day": 2,
+            "order": 2,
+            "plant_id": "E3",
+            "plant_name": "早草·毛茛 E3",
+            "species_id": "buttercup",
+            "in_bloom": false,
+            "rain_skipped": true,
+            "result": "rain_skipped",
+            "detail": "第 2 天在栖地雨日列表中，访花取消",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2025-007",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "day": 3,
+            "order": 3,
+            "plant_id": "L1",
+            "plant_name": "晚草·百脉根 L1",
+            "species_id": "trefoil",
+            "in_bloom": false,
+            "rain_skipped": false,
+            "result": "not_in_bloom",
+            "detail": "受体 晚草·百脉根 L1 花期窗口外",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2025-008",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "group_id": "g_resident",
+            "day": 3,
+            "order": 8,
+            "plant_id": "L1",
+            "plant_name": "晚草·百脉根 L1",
+            "species_id": "trefoil",
+            "in_bloom": false,
+            "rain_skipped": false,
+            "result": "not_in_bloom",
+            "detail": "受体 晚草·百脉根 L1 花期窗口外",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2025-009",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "day": 5,
+            "order": 4,
+            "plant_id": "L3",
+            "plant_name": "晚草·白三叶 L3",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "pollen_expired",
+            "detail": "携带的全部花粉负载均已超过时效边界",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2025-010",
+            "pollinator_id": "B3",
+            "pollinator_name": "意蜂 B3",
+            "group_id": "g_resident",
+            "day": 5,
+            "order": 10,
+            "plant_id": "L3",
+            "plant_name": "晚草·白三叶 L3",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2025-011",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "group_id": "g_resident",
+            "day": 6,
+            "order": 9,
+            "plant_id": "L2",
+            "plant_name": "晚草·百脉根 L2",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": true,
+            "result": "rain_skipped",
+            "detail": "第 6 天在栖地雨日列表中，访花取消",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2025-012",
+            "pollinator_id": "B4",
+            "pollinator_name": "意蜂 B4（长途跨期）",
+            "group_id": "g_resident",
+            "day": 6,
+            "order": 13,
+            "plant_id": "L3",
+            "plant_name": "晚草·白三叶 L3",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": true,
+            "result": "rain_skipped",
+            "detail": "第 6 天在栖地雨日列表中，访花取消",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2025-013",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "day": 7,
+            "order": 5,
+            "plant_id": "L2",
+            "plant_name": "晚草·百脉根 L2",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "pollen_expired",
+            "detail": "携带的全部花粉负载均已超过时效边界",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2025-014",
+            "pollinator_id": "B3",
+            "pollinator_name": "意蜂 B3",
+            "group_id": "g_resident",
+            "day": 8,
+            "order": 11,
+            "plant_id": "L2",
+            "plant_name": "晚草·百脉根 L2",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "pollen_expired",
+            "detail": "携带的全部花粉负载均已超过时效边界",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2025-015",
+            "pollinator_id": "S1",
+            "pollinator_name": "新蜂 S1",
+            "group_id": "g_swarm_last",
+            "day": 8,
+            "order": 14,
+            "plant_id": "L2",
+            "plant_name": "晚草·百脉根 L2",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2025-016",
+            "pollinator_id": "S1",
+            "pollinator_name": "新蜂 S1",
+            "group_id": "g_swarm_last",
+            "day": 8,
+            "order": 15,
+            "plant_id": "L4",
+            "plant_name": "晚草·百脉根 L4（新蜂群落点）",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 晚草·百脉根 L4（新蜂群落点） 第 1 个有效花位，使用负载 L-s_2025-010（供体 晚草·百脉根 L2）",
+            "candidate_load_ids": [
+              "L-s_2025-010"
+            ],
+            "load_id": "L-s_2025-010",
+            "edge_id": "E-s_2025-0003"
+          },
+          {
+            "visit_id": "V-s_2025-017",
+            "pollinator_id": "S2",
+            "pollinator_name": "新蜂 S2",
+            "group_id": "g_swarm_last",
+            "day": 8,
+            "order": 16,
+            "plant_id": "L1",
+            "plant_name": "晚草·百脉根 L1",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_2025-018",
+            "pollinator_id": "S2",
+            "pollinator_name": "新蜂 S2",
+            "group_id": "g_swarm_last",
+            "day": 8,
+            "order": 17,
+            "plant_id": "L4",
+            "plant_name": "晚草·百脉根 L4（新蜂群落点）",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "slot_full",
+            "detail": "晚草·百脉根 L4（新蜂群落点） 的有效花位已全部占用",
+            "candidate_load_ids": [
+              "L-s_2025-012"
+            ],
+            "load_id": null,
+            "edge_id": null
+          }
+        ],
+        "loads": [
+          {
+            "load_id": "L-s_2025-001",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "source_plant_id": "E1",
+            "source_plant_name": "早草·白三叶 E1",
+            "source_species_id": "clover",
+            "collected_day": 0,
+            "ttl_days": 2,
+            "doses": 3,
+            "doses_remaining": 2,
+            "expired_day": 2
+          },
+          {
+            "load_id": "L-s_2025-002",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "source_plant_id": "E2",
+            "source_plant_name": "早草·白三叶 E2",
+            "source_species_id": "clover",
+            "collected_day": 0,
+            "ttl_days": 2,
+            "doses": 3,
+            "doses_remaining": 2,
+            "expired_day": 2
+          },
+          {
+            "load_id": "L-s_2025-003",
+            "pollinator_id": "B4",
+            "pollinator_name": "意蜂 B4（长途跨期）",
+            "source_plant_id": "E1",
+            "source_plant_name": "早草·白三叶 E1",
+            "source_species_id": "clover",
+            "collected_day": 0,
+            "ttl_days": 2,
+            "doses": 3,
+            "doses_remaining": 3,
+            "expired_day": 2
+          },
+          {
+            "load_id": "L-s_2025-004",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "source_plant_id": "E2",
+            "source_plant_name": "早草·白三叶 E2",
+            "source_species_id": "clover",
+            "collected_day": 1,
+            "ttl_days": 2,
+            "doses": 3,
+            "doses_remaining": 3,
+            "expired_day": 3
+          },
+          {
+            "load_id": "L-s_2025-005",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "source_plant_id": "E1",
+            "source_plant_name": "早草·白三叶 E1",
+            "source_species_id": "clover",
+            "collected_day": 1,
+            "ttl_days": 2,
+            "doses": 3,
+            "doses_remaining": 3,
+            "expired_day": 3
+          },
+          {
+            "load_id": "L-s_2025-006",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "source_plant_id": "L3",
+            "source_plant_name": "晚草·白三叶 L3",
+            "source_species_id": "clover",
+            "collected_day": 5,
+            "ttl_days": 2,
+            "doses": 3,
+            "doses_remaining": 3,
+            "expired_day": 7
+          },
+          {
+            "load_id": "L-s_2025-007",
+            "pollinator_id": "B3",
+            "pollinator_name": "意蜂 B3",
+            "source_plant_id": "L3",
+            "source_plant_name": "晚草·白三叶 L3",
+            "source_species_id": "clover",
+            "collected_day": 5,
+            "ttl_days": 2,
+            "doses": 3,
+            "doses_remaining": 3,
+            "expired_day": 7
+          },
+          {
+            "load_id": "L-s_2025-008",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "source_plant_id": "L2",
+            "source_plant_name": "晚草·百脉根 L2",
+            "source_species_id": "trefoil",
+            "collected_day": 7,
+            "ttl_days": 2,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 9
+          },
+          {
+            "load_id": "L-s_2025-009",
+            "pollinator_id": "B3",
+            "pollinator_name": "意蜂 B3",
+            "source_plant_id": "L2",
+            "source_plant_name": "晚草·百脉根 L2",
+            "source_species_id": "trefoil",
+            "collected_day": 8,
+            "ttl_days": 2,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 10
+          },
+          {
+            "load_id": "L-s_2025-010",
+            "pollinator_id": "S1",
+            "pollinator_name": "新蜂 S1",
+            "source_plant_id": "L2",
+            "source_plant_name": "晚草·百脉根 L2",
+            "source_species_id": "trefoil",
+            "collected_day": 8,
+            "ttl_days": 2,
+            "doses": 2,
+            "doses_remaining": 1,
+            "expired_day": 10
+          },
+          {
+            "load_id": "L-s_2025-011",
+            "pollinator_id": "S1",
+            "pollinator_name": "新蜂 S1",
+            "source_plant_id": "L4",
+            "source_plant_name": "晚草·百脉根 L4（新蜂群落点）",
+            "source_species_id": "trefoil",
+            "collected_day": 8,
+            "ttl_days": 2,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 10
+          },
+          {
+            "load_id": "L-s_2025-012",
+            "pollinator_id": "S2",
+            "pollinator_name": "新蜂 S2",
+            "source_plant_id": "L1",
+            "source_plant_name": "晚草·百脉根 L1",
+            "source_species_id": "trefoil",
+            "collected_day": 8,
+            "ttl_days": 2,
+            "doses": 3,
+            "doses_remaining": 3,
+            "expired_day": 10
+          },
+          {
+            "load_id": "L-s_2025-013",
+            "pollinator_id": "S2",
+            "pollinator_name": "新蜂 S2",
+            "source_plant_id": "L4",
+            "source_plant_name": "晚草·百脉根 L4（新蜂群落点）",
+            "source_species_id": "trefoil",
+            "collected_day": 8,
+            "ttl_days": 2,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 10
+          }
+        ],
+        "edges": [
+          {
+            "edge_id": "E-s_2025-0001",
+            "season_id": "s_2025",
+            "day": 1,
+            "order": 1,
+            "visit_id": "V-s_2025-004",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "group_id": "g_resident",
+            "donor_plant_id": "E1",
+            "donor_plant_name": "早草·白三叶 E1",
+            "donor_species_id": "clover",
+            "recipient_plant_id": "E2",
+            "recipient_plant_name": "早草·白三叶 E2",
+            "recipient_species_id": "clover",
+            "slot_index": 0,
+            "load_id": "L-s_2025-001",
+            "collected_day": 0,
+            "pollen_age_days": 1,
+            "ttl_days": 2,
+            "policy": "fcfs",
+            "seed_id": "SD-s_2025-0001"
+          },
+          {
+            "edge_id": "E-s_2025-0002",
+            "season_id": "s_2025",
+            "day": 1,
+            "order": 7,
+            "visit_id": "V-s_2025-005",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "group_id": "g_resident",
+            "donor_plant_id": "E2",
+            "donor_plant_name": "早草·白三叶 E2",
+            "donor_species_id": "clover",
+            "recipient_plant_id": "E1",
+            "recipient_plant_name": "早草·白三叶 E1",
+            "recipient_species_id": "clover",
+            "slot_index": 0,
+            "load_id": "L-s_2025-002",
+            "collected_day": 0,
+            "pollen_age_days": 1,
+            "ttl_days": 2,
+            "policy": "fcfs",
+            "seed_id": "SD-s_2025-0002"
+          },
+          {
+            "edge_id": "E-s_2025-0003",
+            "season_id": "s_2025",
+            "day": 8,
+            "order": 15,
+            "visit_id": "V-s_2025-016",
+            "pollinator_id": "S1",
+            "pollinator_name": "新蜂 S1",
+            "group_id": "g_swarm_last",
+            "donor_plant_id": "L2",
+            "donor_plant_name": "晚草·百脉根 L2",
+            "donor_species_id": "trefoil",
+            "recipient_plant_id": "L4",
+            "recipient_plant_name": "晚草·百脉根 L4（新蜂群落点）",
+            "recipient_species_id": "trefoil",
+            "slot_index": 0,
+            "load_id": "L-s_2025-010",
+            "collected_day": 8,
+            "pollen_age_days": 0,
+            "ttl_days": 2,
+            "policy": "fcfs",
+            "seed_id": "SD-s_2025-0003"
+          }
+        ],
+        "seeds": [
+          {
+            "seed_id": "SD-s_2025-0001",
+            "edge_id": "E-s_2025-0001",
+            "season_id": "s_2025",
+            "recipient_plant_id": "E2",
+            "recipient_plant_name": "早草·白三叶 E2",
+            "slot_index": 0,
+            "donor_plant_id": "E1",
+            "donor_plant_name": "早草·白三叶 E1",
+            "pollinator_id": "B1",
+            "pollinator_name": "意蜂 B1",
+            "visit_id": "V-s_2025-004",
+            "day": 1
+          },
+          {
+            "seed_id": "SD-s_2025-0002",
+            "edge_id": "E-s_2025-0002",
+            "season_id": "s_2025",
+            "recipient_plant_id": "E1",
+            "recipient_plant_name": "早草·白三叶 E1",
+            "slot_index": 0,
+            "donor_plant_id": "E2",
+            "donor_plant_name": "早草·白三叶 E2",
+            "pollinator_id": "B2",
+            "pollinator_name": "意蜂 B2",
+            "visit_id": "V-s_2025-005",
+            "day": 1
+          },
+          {
+            "seed_id": "SD-s_2025-0003",
+            "edge_id": "E-s_2025-0003",
+            "season_id": "s_2025",
+            "recipient_plant_id": "L4",
+            "recipient_plant_name": "晚草·百脉根 L4（新蜂群落点）",
+            "slot_index": 0,
+            "donor_plant_id": "L2",
+            "donor_plant_name": "晚草·百脉根 L2",
+            "pollinator_id": "S1",
+            "pollinator_name": "新蜂 S1",
+            "visit_id": "V-s_2025-016",
+            "day": 8
+          }
+        ],
+        "stats": {
+          "visit_total": 18,
+          "effective_edges": 3,
+          "seeds": 3,
+          "loads_collected": 13,
+          "pollen_doses_total": 34,
+          "pollen_doses_consumed": 3,
+          "pollen_doses_remaining": 31,
+          "reason_counts": {
+            "no_pollen": 6,
+            "effective": 3,
+            "rain_skipped": 3,
+            "not_in_bloom": 2,
+            "pollen_expired": 3,
+            "slot_full": 1
+          }
+        },
+        "notes": [
+          "当季栖地覆盖花粉时效为 2 天",
+          "雨日 [2, 6] 访花取消",
+          "花期最后一天为第 8 天（含当日抵达的新蜂群）"
+        ]
+      }
+    ]
+  },
+  "reference_check": {
+    "match": true,
+    "engine_count": 11,
+    "reference_count": 11,
+    "only_in_engine": [],
+    "only_in_reference": []
+  },
+  "audit_problems": []
+}

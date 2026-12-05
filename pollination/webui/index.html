@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>授粉配对工作台 · 错时开花草地</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="7" fill="#f9a825"/>
+      <g fill="#7cb342">
+        <ellipse cx="16" cy="5" rx="4" ry="6"/>
+        <ellipse cx="16" cy="27" rx="4" ry="6"/>
+        <ellipse cx="5" cy="16" rx="6" ry="4"/>
+        <ellipse cx="27" cy="16" rx="6" ry="4"/>
+      </g>
+      <circle cx="16" cy="16" r="3" fill="#fff8e1"/>
+    </svg>
+    <div>
+      <h1>授粉配对工作台</h1>
+      <span class="subtitle">两片错时开花的草地 · 访花竞争 · 花粉时效 · 供体追溯</span>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-view="level">生态关卡</button>
+    <button class="tab" data-view="small">小图重走</button>
+    <button class="tab" data-view="practice">练习断言</button>
+    <button class="tab" data-view="samples">独立样例</button>
+  </nav>
+  <div class="ref-badge" id="ref-badge" title="引擎结果与独立参照（reference/ 与 pollination/reference.py）逐连线核对">参照核对：加载中…</div>
+</header>
+
+<main>
+  <!-- ================= 生态关卡视图 ================= -->
+  <section class="view active" id="view-level">
+    <aside class="panel controls">
+      <div class="control">
+        <label for="scenario-select">生态关卡 / 场景</label>
+        <select id="scenario-select"></select>
+        <p class="hint" id="scenario-desc"></p>
+      </div>
+
+      <div class="control">
+        <label>季别 · 逐季读出连线与当季栖地</label>
+        <div class="segmented" id="season-tabs"></div>
+      </div>
+
+      <div class="control">
+        <label for="combo-select">更换花期组合</label>
+        <select id="combo-select"></select>
+        <p class="hint" id="combo-desc"></p>
+      </div>
+
+      <div class="control">
+        <label>竞争规则</label>
+        <div class="segmented" id="policy-switch">
+          <button type="button" data-policy="fcfs" class="active">先到先得</button>
+          <button type="button" data-policy="optimal">配对最优</button>
+        </div>
+      </div>
+
+      <div class="control">
+        <label>释放访花群（可多选）</label>
+        <div id="group-checks" class="group-checks"></div>
+        <button id="release-btn" class="primary big" type="button">释放访花群 · 同步呈现连线</button>
+      </div>
+
+      <div class="control row">
+        <label class="inline-check"><input type="checkbox" id="show-failed" checked> 叠加失败访花路径</label>
+      </div>
+
+      <div class="control save-box">
+        <label for="sample-name">把当前关卡存为独立样例</label>
+        <div class="save-row">
+          <input id="sample-name" type="text" placeholder="例如：两片错时草地-2024季">
+          <button id="save-sample-btn" type="button">保存样例</button>
+        </div>
+        <p class="hint" id="save-msg"></p>
+      </div>
+
+      <div class="habitat-card" id="habitat-card"></div>
+    </aside>
+
+    <section class="stage">
+      <div class="map-card">
+        <div class="map-head">
+          <h2 id="map-title">有效授粉连线地图</h2>
+          <div class="map-legend" id="map-legend"></div>
+        </div>
+        <div class="map-wrap">
+          <svg id="map-svg" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet" role="img"
+               aria-label="草地地块、植株与有效授粉连线"></svg>
+        </div>
+      </div>
+
+      <div class="stats-bar" id="stats-bar"></div>
+
+      <div class="bottom-panels">
+        <div class="panel edge-panel">
+          <div class="panel-head">
+            <h3 id="table-title">有效授粉连线</h3>
+            <div class="mini-tabs" id="table-mode">
+              <button type="button" data-mode="edges" class="active">有效连线</button>
+              <button type="button" data-mode="visits">全部访花</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="data-table">
+              <thead id="table-head"></thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel trace-panel">
+          <h3>收获种子 · 供体回查</h3>
+          <div id="trace-detail" class="trace-detail">
+            <p class="muted">点击地图上的连线或表格中的一行，查看「种子 → 有效访花 → 花粉负载 → 供体」的完整追溯链。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ================= 小图重走视图 ================= -->
+  <section class="view" id="view-small">
+    <div class="small-layout">
+      <aside class="panel controls small-controls">
+        <h2>小图重走：超过花粉有效期的路线</h2>
+        <p class="hint" id="small-desc"></p>
+        <label>花粉时效（单一参数回放）</label>
+        <div class="segmented" id="small-ttl-switch">
+          <button type="button" data-ttl="2" class="active">TTL = 2 天（超期）</button>
+          <button type="button" data-ttl="3">TTL = 3 天（边界内）</button>
+        </div>
+        <label>路线时间轴：第 <span id="small-day-label">0</span> / 3 天</label>
+        <input type="range" id="small-slider" min="0" max="3" step="1" value="0" class="day-slider">
+        <div class="btn-row">
+          <button id="small-play" class="primary" type="button">▶ 逐天重走</button>
+          <button id="small-reset" type="button">重置</button>
+        </div>
+        <div id="small-verdict" class="verdict"></div>
+        <h3>携带花粉负载（按当前天读数）</h3>
+        <div id="small-loads" class="load-chips"></div>
+        <h3>路线事件</h3>
+        <ol id="small-events" class="event-log"></ol>
+      </aside>
+      <div class="map-card">
+        <div class="map-head"><h2>两株同种花 A1/A2 + 一株兼容异株 B1</h2></div>
+        <div class="map-wrap">
+          <svg id="small-svg" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 练习断言视图 ================= -->
+  <section class="view" id="view-practice">
+    <div class="practice-head">
+      <div>
+        <h2>练习场景独立断言</h2>
+        <p class="hint">以「最后一次访问恰好过期」为练习场景：基线 TTL=2，只改 <code>pollen_ttl_days</code> 一处输入为 3，并排核对有效授粉连线；断言由 <code>pollination/practice.py</code> 独立执行（也可运行 <code>python3 run_practice.py</code>）。</p>
+      </div>
+      <button id="run-practice-btn" class="primary" type="button">重新运行断言</button>
+    </div>
+    <div id="practice-summary" class="practice-summary"></div>
+    <div class="compare-grid">
+      <div class="panel compare-col">
+        <h3>基线输入：TTL = 2（第2天恰好过期）</h3>
+        <div class="mini-map" id="practice-base-map"></div>
+        <div id="practice-base-edges" class="edge-cards"></div>
+      </div>
+      <div class="compare-arrow">⇄ 唯一改动<br><code>pollen_ttl_days<br>2 → 3</code></div>
+      <div class="panel compare-col">
+        <h3>改动后输入：TTL = 3（同一线路）</h3>
+        <div class="mini-map" id="practice-mut-map"></div>
+        <div id="practice-mut-edges" class="edge-cards"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>独立断言清单</h3>
+      <div id="practice-assertions" class="assertion-list"></div>
+    </div>
+  </section>
+
+  <!-- ================= 样例库视图 ================= -->
+  <section class="view" id="view-samples">
+    <div class="practice-head">
+      <div>
+        <h2>独立样例库</h2>
+        <p class="hint">两片错时开花的草地可存为独立样例（<code>samples/*.json</code>，含场景输入与当次输出、参照核对与审计结果）。重开后打开样例即可查到相应输出。</p>
+      </div>
+      <button id="refresh-samples-btn" class="primary" type="button">刷新样例列表</button>
+    </div>
+    <div id="samples-grid" class="samples-grid"></div>
+  </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+<footer class="footer">
+  <span>零第三方依赖 · Python 标准库核心 + 原生 SVG 图形界面</span>
+  <span>独立入口：<code>python3 run_gui.py</code> ｜ 断言：<code>python3 run_practice.py</code> ｜ 全量自检：<code>python3 run_tests.py</code> ｜ 参照：<code>python3 run_reference.py</code></span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

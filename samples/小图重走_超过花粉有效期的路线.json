@@ -1,0 +1,401 @@
+{
+  "format": "pollination-sample/1",
+  "name": "小图重走：超过花粉有效期的路线",
+  "scenario_id": "small_graph_expiry",
+  "scenario_name": "小图重走：超过花粉有效期的路线",
+  "saved_at": "2026-12-05T05:08:49+00:00",
+  "scenario": {
+    "schema": "pollination-scenario/1",
+    "id": "small_graph_expiry",
+    "name": "小图重走：超过花粉有效期的路线",
+    "description": "由两株同种花 A1/A2 与一株兼容异株 B1 组成小图。重走路线：A1 第0天采粉，第1天在有效期内完成 A1→A2 同种配对；第3天抵达 B1 时，两批携带花粉（A1 粉龄3天、A2 粉龄恰好2天）均已达到/超过 2 天时效边界，尽管 A↔B 相容性成立，仍不能形成有效连线。",
+    "pollen_ttl_days": 2,
+    "default_policy": "fcfs",
+    "species": [
+      {
+        "id": "clover",
+        "name": "白车轴草（同种可异株配对）",
+        "color": "#7cb342",
+        "self_compatible": false
+      },
+      {
+        "id": "trefoil",
+        "name": "百脉根（与白三叶兼容异株）",
+        "color": "#ffb300",
+        "self_compatible": false
+      },
+      {
+        "id": "buttercup",
+        "name": "毛茛（与上述物种不兼容）",
+        "color": "#ef5350",
+        "self_compatible": false
+      }
+    ],
+    "compatibility": {
+      "links": [
+        {
+          "a": "clover",
+          "b": "clover",
+          "ok": true,
+          "note": "同种不同植株可配对"
+        },
+        {
+          "a": "clover",
+          "b": "trefoil",
+          "ok": true,
+          "note": "兼容异株"
+        },
+        {
+          "a": "trefoil",
+          "b": "trefoil",
+          "ok": true,
+          "note": "同种不同植株可配对"
+        },
+        {
+          "a": "clover",
+          "b": "buttercup",
+          "ok": false,
+          "note": "物种不兼容"
+        },
+        {
+          "a": "trefoil",
+          "b": "buttercup",
+          "ok": false,
+          "note": "物种不兼容"
+        }
+      ]
+    },
+    "seasons": [
+      {
+        "id": "s_small",
+        "name": "小图重走季",
+        "habitat": {
+          "id": "h_small",
+          "name": "小图栖地",
+          "pollen_ttl_days": 2,
+          "rain_days": [],
+          "temperature_c": 20.0,
+          "wind_ms": 1.2,
+          "note": "花粉时效 2 天；路线后半段超过有效期，可逐天重走观察负载失活。"
+        },
+        "plots": [
+          {
+            "id": "plot_small",
+            "name": "三株小图：两株同种 + 一株兼容异株",
+            "plants": [
+              {
+                "id": "A1",
+                "species_id": "clover",
+                "plot_id": "plot_small",
+                "name": "同种花 A1（白三叶）",
+                "slots": 1,
+                "pollen_doses": 2,
+                "x": 0.2,
+                "y": 0.62
+              },
+              {
+                "id": "A2",
+                "species_id": "clover",
+                "plot_id": "plot_small",
+                "name": "同种花 A2（白三叶）",
+                "slots": 1,
+                "pollen_doses": 2,
+                "x": 0.44,
+                "y": 0.28
+              },
+              {
+                "id": "B1",
+                "species_id": "trefoil",
+                "plot_id": "plot_small",
+                "name": "兼容异株 B1（百脉根）",
+                "slots": 1,
+                "pollen_doses": 2,
+                "x": 0.8,
+                "y": 0.58
+              }
+            ],
+            "x": 0.04,
+            "y": 0.1,
+            "w": 0.92,
+            "h": 0.82
+          }
+        ],
+        "bloom_windows": [
+          {
+            "plant_id": "A1",
+            "start_day": 0,
+            "end_day": 2
+          },
+          {
+            "plant_id": "A2",
+            "start_day": 0,
+            "end_day": 2
+          },
+          {
+            "plant_id": "B1",
+            "start_day": 0,
+            "end_day": 4
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g_route",
+        "name": "重走路线蜂",
+        "arrival_day": 0,
+        "description": "路线 A1(第0天采粉) → A2(第1天同种配对) → B1(第3天兼容异株，花粉已超时效)。",
+        "pollinators": [
+          {
+            "id": "bee_replay",
+            "name": "重走蜂 R1",
+            "color": "#8e24aa",
+            "route": [
+              {
+                "day": 0,
+                "plant_id": "A1"
+              },
+              {
+                "day": 1,
+                "plant_id": "A2"
+              },
+              {
+                "day": 3,
+                "plant_id": "B1"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "combos": [],
+    "practice": null
+  },
+  "result": {
+    "result_version": "pollination-result/1",
+    "scenario_id": "small_graph_expiry",
+    "scenario_name": "小图重走：超过花粉有效期的路线",
+    "policy": "fcfs",
+    "combo_id": null,
+    "released_group_ids": [
+      "g_route"
+    ],
+    "seasons": [
+      {
+        "season_id": "s_small",
+        "season_name": "小图重走季",
+        "combo_id": null,
+        "policy": "fcfs",
+        "habitat": {
+          "id": "h_small",
+          "name": "小图栖地",
+          "pollen_ttl_days": 2,
+          "rain_days": [],
+          "temperature_c": 20.0,
+          "wind_ms": 1.2,
+          "note": "花粉时效 2 天；路线后半段超过有效期，可逐天重走观察负载失活。"
+        },
+        "effective_ttl_days": 2,
+        "windows": [
+          {
+            "plant_id": "A1",
+            "start_day": 0,
+            "end_day": 2,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true
+            }
+          },
+          {
+            "plant_id": "A2",
+            "start_day": 0,
+            "end_day": 2,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true
+            }
+          },
+          {
+            "plant_id": "B1",
+            "start_day": 0,
+            "end_day": 4,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true,
+              "3": true,
+              "4": true
+            }
+          }
+        ],
+        "visits": [
+          {
+            "visit_id": "V-s_small-001",
+            "pollinator_id": "bee_replay",
+            "pollinator_name": "重走蜂 R1",
+            "group_id": "g_route",
+            "day": 0,
+            "order": 0,
+            "plant_id": "A1",
+            "plant_name": "同种花 A1（白三叶）",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_small-002",
+            "pollinator_id": "bee_replay",
+            "pollinator_name": "重走蜂 R1",
+            "group_id": "g_route",
+            "day": 1,
+            "order": 1,
+            "plant_id": "A2",
+            "plant_name": "同种花 A2（白三叶）",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 同种花 A2（白三叶） 第 1 个有效花位，使用负载 L-s_small-001（供体 同种花 A1（白三叶））",
+            "candidate_load_ids": [
+              "L-s_small-001"
+            ],
+            "load_id": "L-s_small-001",
+            "edge_id": "E-s_small-0001"
+          },
+          {
+            "visit_id": "V-s_small-003",
+            "pollinator_id": "bee_replay",
+            "pollinator_name": "重走蜂 R1",
+            "group_id": "g_route",
+            "day": 3,
+            "order": 2,
+            "plant_id": "B1",
+            "plant_name": "兼容异株 B1（百脉根）",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "pollen_expired",
+            "detail": "携带的全部花粉负载均已超过时效边界",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          }
+        ],
+        "loads": [
+          {
+            "load_id": "L-s_small-001",
+            "pollinator_id": "bee_replay",
+            "pollinator_name": "重走蜂 R1",
+            "source_plant_id": "A1",
+            "source_plant_name": "同种花 A1（白三叶）",
+            "source_species_id": "clover",
+            "collected_day": 0,
+            "ttl_days": 2,
+            "doses": 2,
+            "doses_remaining": 1,
+            "expired_day": 2
+          },
+          {
+            "load_id": "L-s_small-002",
+            "pollinator_id": "bee_replay",
+            "pollinator_name": "重走蜂 R1",
+            "source_plant_id": "A2",
+            "source_plant_name": "同种花 A2（白三叶）",
+            "source_species_id": "clover",
+            "collected_day": 1,
+            "ttl_days": 2,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 3
+          },
+          {
+            "load_id": "L-s_small-003",
+            "pollinator_id": "bee_replay",
+            "pollinator_name": "重走蜂 R1",
+            "source_plant_id": "B1",
+            "source_plant_name": "兼容异株 B1（百脉根）",
+            "source_species_id": "trefoil",
+            "collected_day": 3,
+            "ttl_days": 2,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 5
+          }
+        ],
+        "edges": [
+          {
+            "edge_id": "E-s_small-0001",
+            "season_id": "s_small",
+            "day": 1,
+            "order": 1,
+            "visit_id": "V-s_small-002",
+            "pollinator_id": "bee_replay",
+            "pollinator_name": "重走蜂 R1",
+            "group_id": "g_route",
+            "donor_plant_id": "A1",
+            "donor_plant_name": "同种花 A1（白三叶）",
+            "donor_species_id": "clover",
+            "recipient_plant_id": "A2",
+            "recipient_plant_name": "同种花 A2（白三叶）",
+            "recipient_species_id": "clover",
+            "slot_index": 0,
+            "load_id": "L-s_small-001",
+            "collected_day": 0,
+            "pollen_age_days": 1,
+            "ttl_days": 2,
+            "policy": "fcfs",
+            "seed_id": "SD-s_small-0001"
+          }
+        ],
+        "seeds": [
+          {
+            "seed_id": "SD-s_small-0001",
+            "edge_id": "E-s_small-0001",
+            "season_id": "s_small",
+            "recipient_plant_id": "A2",
+            "recipient_plant_name": "同种花 A2（白三叶）",
+            "slot_index": 0,
+            "donor_plant_id": "A1",
+            "donor_plant_name": "同种花 A1（白三叶）",
+            "pollinator_id": "bee_replay",
+            "pollinator_name": "重走蜂 R1",
+            "visit_id": "V-s_small-002",
+            "day": 1
+          }
+        ],
+        "stats": {
+          "visit_total": 3,
+          "effective_edges": 1,
+          "seeds": 1,
+          "loads_collected": 3,
+          "pollen_doses_total": 6,
+          "pollen_doses_consumed": 1,
+          "pollen_doses_remaining": 5,
+          "reason_counts": {
+            "no_pollen": 1,
+            "effective": 1,
+            "pollen_expired": 1
+          }
+        },
+        "notes": [
+          "当季栖地覆盖花粉时效为 2 天"
+        ]
+      }
+    ]
+  },
+  "reference_check": {
+    "match": true,
+    "engine_count": 1,
+    "reference_count": 1,
+    "only_in_engine": [],
+    "only_in_reference": []
+  },
+  "audit_problems": []
+}

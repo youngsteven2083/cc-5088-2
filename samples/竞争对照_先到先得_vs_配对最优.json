@@ -1,0 +1,505 @@
+{
+  "format": "pollination-sample/1",
+  "name": "竞争对照：先到先得 vs 配对最优",
+  "scenario_id": "policy_competition",
+  "scenario_name": "竞争对照：先到先得 vs 配对最优",
+  "saved_at": "2026-12-05T05:08:49+00:00",
+  "scenario": {
+    "schema": "pollination-scenario/1",
+    "id": "policy_competition",
+    "name": "竞争对照：先到先得 vs 配对最优",
+    "description": "A(Y)、B(Z) 各只有一个可授粉花位；X 花粉同时兼容 A 与 B，而 Y 花粉不兼容 B。P 携带仅 1 剂量的 D 源 X 花粉且路线先 A 后 B，Q 携带 E 源 X 花粉在第2天争夺 A。FCFS：P 第1天占用 A 并耗尽 X 剂量，第2天 B 因无可用兼容花粉落空，Q 面对已满的 A：仅 1 条连线 D→A。配对最优在全局容量约束下重排：P 的 X 花粉配给 B（D→B）、Q 的 X 花粉配给 A（E→A）：共 2 条连线。",
+    "pollen_ttl_days": 5,
+    "default_policy": "fcfs",
+    "species": [
+      {
+        "id": "cx",
+        "name": "X 花（D/E 的物种）",
+        "color": "#42a5f5",
+        "self_compatible": false
+      },
+      {
+        "id": "cy",
+        "name": "Y 花（受体 A 的物种）",
+        "color": "#ab47bc",
+        "self_compatible": false
+      },
+      {
+        "id": "cz",
+        "name": "Z 花（受体 B 的物种）",
+        "color": "#26a69a",
+        "self_compatible": false
+      }
+    ],
+    "compatibility": {
+      "links": [
+        {
+          "a": "cx",
+          "b": "cy",
+          "ok": true,
+          "note": "X 花粉可配 A(Y)"
+        },
+        {
+          "a": "cx",
+          "b": "cz",
+          "ok": true,
+          "note": "X 花粉可配 B(Z)"
+        },
+        {
+          "a": "cy",
+          "b": "cz",
+          "ok": false,
+          "note": "Y 与 Z 不兼容，A 上采集的花粉不能配 B"
+        }
+      ]
+    },
+    "seasons": [
+      {
+        "id": "s_comp",
+        "name": "末位花位竞争季",
+        "habitat": {
+          "id": "h_comp",
+          "name": "竞争栖地",
+          "pollen_ttl_days": 5,
+          "rain_days": [],
+          "temperature_c": 21.0,
+          "wind_ms": 0.8,
+          "note": "时效充足，差异完全来自花位/剂量竞争与配对策略；Y-Z 物种不兼容。"
+        },
+        "plots": [
+          {
+            "id": "plot_comp",
+            "name": "竞争地块（A、B 各仅 1 个有效花位）",
+            "plants": [
+              {
+                "id": "D",
+                "species_id": "cx",
+                "plot_id": "plot_comp",
+                "name": "供体 D（X，P 的花粉源，剂量1）",
+                "slots": 1,
+                "pollen_doses": 1,
+                "x": 0.12,
+                "y": 0.74
+              },
+              {
+                "id": "E",
+                "species_id": "cx",
+                "plot_id": "plot_comp",
+                "name": "供体 E（X，Q 的花粉源，剂量1）",
+                "slots": 1,
+                "pollen_doses": 1,
+                "x": 0.12,
+                "y": 0.26
+              },
+              {
+                "id": "A",
+                "species_id": "cy",
+                "plot_id": "plot_comp",
+                "name": "受体 A（Y，唯一花位）",
+                "slots": 1,
+                "pollen_doses": 2,
+                "x": 0.56,
+                "y": 0.24
+              },
+              {
+                "id": "B",
+                "species_id": "cz",
+                "plot_id": "plot_comp",
+                "name": "受体 B（Z，唯一花位）",
+                "slots": 1,
+                "pollen_doses": 2,
+                "x": 0.56,
+                "y": 0.76
+              }
+            ],
+            "x": 0.04,
+            "y": 0.1,
+            "w": 0.92,
+            "h": 0.82
+          }
+        ],
+        "bloom_windows": [
+          {
+            "plant_id": "D",
+            "start_day": 0,
+            "end_day": 3
+          },
+          {
+            "plant_id": "E",
+            "start_day": 0,
+            "end_day": 3
+          },
+          {
+            "plant_id": "A",
+            "start_day": 0,
+            "end_day": 3
+          },
+          {
+            "plant_id": "B",
+            "start_day": 0,
+            "end_day": 3
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g_P",
+        "name": "访花者 P（早访 A，再访 B）",
+        "arrival_day": 0,
+        "description": "P 第0天在 D 采得 1 剂量 X 花粉；第1天先到 A 占用唯一花位；第2天再到 B 时 X 剂量已耗尽，而在 A 采到的 Y 花粉与 Z(B) 不兼容。",
+        "pollinators": [
+          {
+            "id": "bee_P",
+            "name": "访花者 P",
+            "color": "#f9a825",
+            "route": [
+              {
+                "day": 0,
+                "plant_id": "D"
+              },
+              {
+                "day": 1,
+                "plant_id": "A"
+              },
+              {
+                "day": 2,
+                "plant_id": "B"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "g_Q",
+        "name": "访花者 Q（第2天争夺 A）",
+        "arrival_day": 0,
+        "description": "Q 第0天在 E 采得 1 剂量 X 花粉，第2天抵达 A；FCFS 下 A 已被 P 占用，配对最优下 Q→A、P 的 X 花粉改配 B。",
+        "pollinators": [
+          {
+            "id": "bee_Q",
+            "name": "访花者 Q",
+            "color": "#1e88e5",
+            "route": [
+              {
+                "day": 0,
+                "plant_id": "E"
+              },
+              {
+                "day": 2,
+                "plant_id": "A"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "combos": [],
+    "practice": null
+  },
+  "result": {
+    "result_version": "pollination-result/1",
+    "scenario_id": "policy_competition",
+    "scenario_name": "竞争对照：先到先得 vs 配对最优",
+    "policy": "fcfs",
+    "combo_id": null,
+    "released_group_ids": [
+      "g_P",
+      "g_Q"
+    ],
+    "seasons": [
+      {
+        "season_id": "s_comp",
+        "season_name": "末位花位竞争季",
+        "combo_id": null,
+        "policy": "fcfs",
+        "habitat": {
+          "id": "h_comp",
+          "name": "竞争栖地",
+          "pollen_ttl_days": 5,
+          "rain_days": [],
+          "temperature_c": 21.0,
+          "wind_ms": 0.8,
+          "note": "时效充足，差异完全来自花位/剂量竞争与配对策略；Y-Z 物种不兼容。"
+        },
+        "effective_ttl_days": 5,
+        "windows": [
+          {
+            "plant_id": "D",
+            "start_day": 0,
+            "end_day": 3,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true,
+              "3": true
+            }
+          },
+          {
+            "plant_id": "E",
+            "start_day": 0,
+            "end_day": 3,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true,
+              "3": true
+            }
+          },
+          {
+            "plant_id": "A",
+            "start_day": 0,
+            "end_day": 3,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true,
+              "3": true
+            }
+          },
+          {
+            "plant_id": "B",
+            "start_day": 0,
+            "end_day": 3,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true,
+              "3": true
+            }
+          }
+        ],
+        "visits": [
+          {
+            "visit_id": "V-s_comp-001",
+            "pollinator_id": "bee_P",
+            "pollinator_name": "访花者 P",
+            "group_id": "g_P",
+            "day": 0,
+            "order": 0,
+            "plant_id": "D",
+            "plant_name": "供体 D（X，P 的花粉源，剂量1）",
+            "species_id": "cx",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_comp-002",
+            "pollinator_id": "bee_Q",
+            "pollinator_name": "访花者 Q",
+            "group_id": "g_Q",
+            "day": 0,
+            "order": 3,
+            "plant_id": "E",
+            "plant_name": "供体 E（X，Q 的花粉源，剂量1）",
+            "species_id": "cx",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_comp-003",
+            "pollinator_id": "bee_P",
+            "pollinator_name": "访花者 P",
+            "group_id": "g_P",
+            "day": 1,
+            "order": 1,
+            "plant_id": "A",
+            "plant_name": "受体 A（Y，唯一花位）",
+            "species_id": "cy",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 受体 A（Y，唯一花位） 第 1 个有效花位，使用负载 L-s_comp-001（供体 供体 D（X，P 的花粉源，剂量1））",
+            "candidate_load_ids": [
+              "L-s_comp-001"
+            ],
+            "load_id": "L-s_comp-001",
+            "edge_id": "E-s_comp-0001"
+          },
+          {
+            "visit_id": "V-s_comp-004",
+            "pollinator_id": "bee_P",
+            "pollinator_name": "访花者 P",
+            "group_id": "g_P",
+            "day": 2,
+            "order": 2,
+            "plant_id": "B",
+            "plant_name": "受体 B（Z，唯一花位）",
+            "species_id": "cz",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_dose",
+            "detail": "可行花粉剂量已耗尽",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_comp-005",
+            "pollinator_id": "bee_Q",
+            "pollinator_name": "访花者 Q",
+            "group_id": "g_Q",
+            "day": 2,
+            "order": 4,
+            "plant_id": "A",
+            "plant_name": "受体 A（Y，唯一花位）",
+            "species_id": "cy",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "slot_full",
+            "detail": "受体 A（Y，唯一花位） 的有效花位已全部占用",
+            "candidate_load_ids": [
+              "L-s_comp-002"
+            ],
+            "load_id": null,
+            "edge_id": null
+          }
+        ],
+        "loads": [
+          {
+            "load_id": "L-s_comp-001",
+            "pollinator_id": "bee_P",
+            "pollinator_name": "访花者 P",
+            "source_plant_id": "D",
+            "source_plant_name": "供体 D（X，P 的花粉源，剂量1）",
+            "source_species_id": "cx",
+            "collected_day": 0,
+            "ttl_days": 5,
+            "doses": 1,
+            "doses_remaining": 0,
+            "expired_day": 5
+          },
+          {
+            "load_id": "L-s_comp-002",
+            "pollinator_id": "bee_Q",
+            "pollinator_name": "访花者 Q",
+            "source_plant_id": "E",
+            "source_plant_name": "供体 E（X，Q 的花粉源，剂量1）",
+            "source_species_id": "cx",
+            "collected_day": 0,
+            "ttl_days": 5,
+            "doses": 1,
+            "doses_remaining": 1,
+            "expired_day": 5
+          },
+          {
+            "load_id": "L-s_comp-003",
+            "pollinator_id": "bee_P",
+            "pollinator_name": "访花者 P",
+            "source_plant_id": "A",
+            "source_plant_name": "受体 A（Y，唯一花位）",
+            "source_species_id": "cy",
+            "collected_day": 1,
+            "ttl_days": 5,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 6
+          },
+          {
+            "load_id": "L-s_comp-004",
+            "pollinator_id": "bee_P",
+            "pollinator_name": "访花者 P",
+            "source_plant_id": "B",
+            "source_plant_name": "受体 B（Z，唯一花位）",
+            "source_species_id": "cz",
+            "collected_day": 2,
+            "ttl_days": 5,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 7
+          },
+          {
+            "load_id": "L-s_comp-005",
+            "pollinator_id": "bee_Q",
+            "pollinator_name": "访花者 Q",
+            "source_plant_id": "A",
+            "source_plant_name": "受体 A（Y，唯一花位）",
+            "source_species_id": "cy",
+            "collected_day": 2,
+            "ttl_days": 5,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 7
+          }
+        ],
+        "edges": [
+          {
+            "edge_id": "E-s_comp-0001",
+            "season_id": "s_comp",
+            "day": 1,
+            "order": 1,
+            "visit_id": "V-s_comp-003",
+            "pollinator_id": "bee_P",
+            "pollinator_name": "访花者 P",
+            "group_id": "g_P",
+            "donor_plant_id": "D",
+            "donor_plant_name": "供体 D（X，P 的花粉源，剂量1）",
+            "donor_species_id": "cx",
+            "recipient_plant_id": "A",
+            "recipient_plant_name": "受体 A（Y，唯一花位）",
+            "recipient_species_id": "cy",
+            "slot_index": 0,
+            "load_id": "L-s_comp-001",
+            "collected_day": 0,
+            "pollen_age_days": 1,
+            "ttl_days": 5,
+            "policy": "fcfs",
+            "seed_id": "SD-s_comp-0001"
+          }
+        ],
+        "seeds": [
+          {
+            "seed_id": "SD-s_comp-0001",
+            "edge_id": "E-s_comp-0001",
+            "season_id": "s_comp",
+            "recipient_plant_id": "A",
+            "recipient_plant_name": "受体 A（Y，唯一花位）",
+            "slot_index": 0,
+            "donor_plant_id": "D",
+            "donor_plant_name": "供体 D（X，P 的花粉源，剂量1）",
+            "pollinator_id": "bee_P",
+            "pollinator_name": "访花者 P",
+            "visit_id": "V-s_comp-003",
+            "day": 1
+          }
+        ],
+        "stats": {
+          "visit_total": 5,
+          "effective_edges": 1,
+          "seeds": 1,
+          "loads_collected": 5,
+          "pollen_doses_total": 8,
+          "pollen_doses_consumed": 1,
+          "pollen_doses_remaining": 7,
+          "reason_counts": {
+            "no_pollen": 2,
+            "effective": 1,
+            "no_dose": 1,
+            "slot_full": 1
+          }
+        },
+        "notes": [
+          "当季栖地覆盖花粉时效为 5 天"
+        ]
+      }
+    ]
+  },
+  "reference_check": {
+    "match": true,
+    "engine_count": 1,
+    "reference_count": 1,
+    "only_in_engine": [],
+    "only_in_reference": []
+  },
+  "audit_problems": []
+}
