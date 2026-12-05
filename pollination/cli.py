@@ -7,6 +7,8 @@
     python -m pollination.cli seed-samples
     python -m pollination.cli reference
     python -m pollination.cli practice
+    python -m pollination.cli replay duplicate_feedback -v
+    python -m pollination.cli replay meadow_redeliver --season s_2025 --order close_first
 """
 from __future__ import annotations
 
@@ -146,6 +148,88 @@ def cmd_practice(_args) -> int:
     return practice_main()
 
 
+def cmd_replay(args) -> int:
+    """账本复盘：逐步打印操作回执、差异与新旧实现对照结论。"""
+    from .ledger import run_replay_report, script_catalog, ORDERS
+
+    if args.list_scripts:
+        for script in script_catalog():
+            print(f"{script['id']:20s} {script['title']}")
+            print(f"    场景={script['scenario_id']} 季={script['season_id']} "
+                  f"通知序={ '/'.join(script['order_options']) }")
+            print(f"    {script['description']}")
+        return 0
+
+    body: dict[str, Any] = {
+        "script_id": args.script,
+        "order": args.order,
+    }
+    if args.scenario:
+        body["scenario_id"] = args.scenario
+    if args.season:
+        body["season_id"] = args.season
+    report = run_replay_report(body)
+
+    print("=" * 72)
+    print(f"账本复盘 {report['script_id']} / {report['scenario_name']} "
+          f"({report['scenario_id']} · {report['season_id']}) 通知序={report['order']}")
+    print("=" * 72)
+    for step in report["steps"]:
+        op = step["op"]
+        last_receipt = step["receipts"][-1] if step["receipts"] else None
+        outcome = last_receipt["outcome"] if last_receipt else "-"
+        detail = last_receipt["detail"] if last_receipt else step["label"]
+        diff = step["diff"]
+        changes = []
+        if diff["added_edges"]:
+            changes.append(f"+连线{len(diff['added_edges'])}")
+        if diff["removed_edges"]:
+            changes.append(f"-连线{len(diff['removed_edges'])}")
+        if diff["added_seeds"]:
+            changes.append(f"+种子{len(diff['added_seeds'])}")
+        if diff["removed_seeds"]:
+            changes.append(f"-种子{len(diff['removed_seeds'])}")
+        change_txt = ("  [" + " ".join(changes) + "]") if changes else ""
+        print(f"  #{step['step']:02d} {op['op']:12s} {op.get('uid') or '-':18s} "
+              f"=> {outcome:18s}{change_txt}")
+        if args.verbose and detail:
+            print(f"       {detail}")
+
+    ms = report["main_summary"]
+    print("-" * 72)
+    print(f"主复盘终态: 有效连线 {ms['active_edges']} / 种子 {ms['seeds']} / "
+          f"存活认领 {ms['active_claims']} / 重复回执 {ms['duplicate_receipts']} / "
+          f"撤回 {ms['withdrawn_claims']}")
+    print(f"  连线键: {json.dumps(ms['edge_keys'], ensure_ascii=False)}")
+    print(f"  账本不变量问题: {ms['invariant_problems'] or '无'}")
+    print(f"  审计问题: {report['main_audit_problems'] or '无'}")
+    cp = report["clean_patched"]
+    print(f"干净重放（保留重送、去掉撤回）: 与独立参照一致={cp['reference_match']} "
+          f"(patched={cp['summary']['active_edges']} ref={len(cp['reference_keys'])}) "
+          f"审计={cp['audit_problems'] or '无'}")
+    print(f"两种通知序结论一致: {report['order_identical']}")
+    leg = report["legacy"]
+    print(f"旧实现复现: fails_as_expected={leg['fails_as_expected']} "
+          f"重复连线={leg['duplicate_count']} 旧管线总连线={leg['edge_count']}")
+    for v in leg["violations"]:
+        print(f"  [旧实现违例:{v['code']}] {v['detail']}")
+    print("\n设计权衡:")
+    for line in report["design_tradeoff"]:
+        print(f"  · {line}")
+
+    ok = (
+        not ms["invariant_problems"]
+        and not report["main_audit_problems"]
+        and report["order_identical"]
+        and cp["reference_match"]
+        and not cp["audit_problems"]
+        and leg["fails_as_expected"]
+    )
+    print("=" * 72)
+    print("复盘结论: " + ("全部断言通过" if ok else "存在未满足断言"))
+    return 0 if ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="pollination", description="授粉配对项目命令行")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -187,6 +271,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_ref.set_defaults(func=cmd_reference)
 
     sub.add_parser("practice", help="运行练习场景独立断言").set_defaults(func=cmd_practice)
+
+    p_replay = sub.add_parser("replay", help="花株账本逐步复盘（重送/撤回/同刻通知序/旧实现对照）")
+    p_replay.add_argument("script", nargs="?", default="duplicate_feedback",
+                          choices=["duplicate_feedback", "meadow_redeliver", "ledger_timeline"],
+                          help="复盘脚本 id（默认 duplicate_feedback）")
+    p_replay.add_argument("--scenario", default=None, help="自定义脚本时的场景 id")
+    p_replay.add_argument("--season", default=None, help="季别 id（草地脚本可选 s_2024/s_2025）")
+    p_replay.add_argument("--order", choices=["receipt_first", "close_first"],
+                          default="receipt_first", help="同 tick 通知序")
+    p_replay.add_argument("--verbose", "-v", action="store_true", help="打印每条回执详情")
+    p_replay.add_argument("--list-scripts", action="store_true", help="列出可用复盘脚本")
+    p_replay.set_defaults(func=cmd_replay)
     return parser
 
 

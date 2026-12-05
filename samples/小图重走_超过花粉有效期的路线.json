@@ -3,7 +3,7 @@
   "name": "小图重走：超过花粉有效期的路线",
   "scenario_id": "small_graph_expiry",
   "scenario_name": "小图重走：超过花粉有效期的路线",
-  "saved_at": "2026-12-05T05:08:49+00:00",
+  "saved_at": "2026-12-05T07:27:17+00:00",
   "scenario": {
     "schema": "pollination-scenario/1",
     "id": "small_graph_expiry",

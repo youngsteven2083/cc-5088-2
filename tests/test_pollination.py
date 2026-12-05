@@ -3,9 +3,9 @@
 
 直接运行：``python3 tests/test_pollination.py``
 由 ``run_tests.py`` 以 runpy 方式调用时同样适用。
-覆盖：花粉时效边界、场景 JSON 往返、引擎 vs 独立参照（4 场景 × 2 策略）、
-审计不变量、练习断言报告、种子回查链、样例存取往返、落盘产物一致性、
-GUI HTTP 服务冒烟、CLI 入口。
+覆盖：花粉时效边界、场景 JSON 往返、引擎 vs 独立参照（5 场景 × 2 策略）、
+审计不变量、练习断言报告（含花株账本复盘 17 项）、种子回查链、样例存取往返、
+落盘产物一致性、账本复盘 HTTP API、GUI HTTP 服务冒烟、CLI 入口。
 """
 from __future__ import annotations
 
@@ -60,7 +60,7 @@ def test_scenario_roundtrip() -> None:
 
 
 def test_engine_matches_reference_and_audit() -> None:
-    print("\n== 引擎 vs 独立参照 + 审计不变量（4 场景 × 2 策略） ==")
+    print("\n== 引擎 vs 独立参照 + 审计不变量（5 场景 × 2 策略） ==")
     for sid in BUILTIN_SCENARIOS:
         sc = get_scenario(sid)
         for policy in ("fcfs", "optimal"):
@@ -81,7 +81,7 @@ def test_practice_report() -> None:
     report = run_practice_report()
     passed = sum(1 for a in report["assertions"] if a["ok"])
     check("练习报告 all_passed", report["all_passed"], f"{passed}/{len(report['assertions'])}")
-    check("练习断言数量为 29", len(report["assertions"]) == 29, str(len(report["assertions"])))
+    check("练习断言数量为 46（含账本复盘 17 项）", len(report["assertions"]) == 46, str(len(report["assertions"])))
     base_keys = [tuple(k) for k in report["comparison"]["base_edge_keys"]]
     mut_keys = [tuple(k) for k in report["comparison"]["mutated_edge_keys"]]
     check("基线（TTL=2）零连线", base_keys == [], str(base_keys))
@@ -195,7 +195,7 @@ def test_seeded_artifacts() -> None:
         artifact = json.loads(ref_path.read_text(encoding="utf-8"))
         cases = artifact.get("cases", [])
         check("参照产物格式", artifact.get("format") == "pollination-reference/1")
-        check("参照产物覆盖 4 场景 × 2 策略 = 8 例", len(cases) == 8, f"cases={len(cases)}")
+        check("参照产物覆盖 5 场景 × 2 策略 = 10 例", len(cases) == 10, f"cases={len(cases)}")
         bad = [c for c in cases if not (c.get("match") and not c.get("audit_problems"))]
         check("参照产物全部 match 且审计干净", not bad,
               "; ".join(f"{c.get('scenario_id')}/{c.get('policy')}" for c in bad))
@@ -221,7 +221,56 @@ def test_web_server_smoke() -> None:
 
         status, body = get("/api/scenarios")
         scenarios = json.loads(body.decode("utf-8"))["scenarios"]
-        check("GET /api/scenarios 返回 4 个场景", len(scenarios) == 4, str([s["id"] for s in scenarios]))
+        check("GET /api/scenarios 返回 5 个场景", len(scenarios) == 5, str([s["id"] for s in scenarios]))
+        check("场景列表含重复访问反馈账本样例",
+              any(s["id"] == "duplicate_visit_feedback" for s in scenarios),
+              str([s["id"] for s in scenarios]))
+
+        status, body = get("/api/ledger/scripts")
+        scripts = json.loads(body.decode("utf-8"))["scripts"]
+        check("GET /api/ledger/scripts 返回 3 个复盘脚本",
+              status == 200 and [s["id"] for s in scripts]
+              == ["duplicate_feedback", "meadow_redeliver", "ledger_timeline"],
+              body.decode()[:200])
+
+        replay_payload = json.dumps({"script_id": "duplicate_feedback",
+                                    "order": "receipt_first"}).encode("utf-8")
+        req_replay = urllib.request.Request(base + "/api/ledger/replay", data=replay_payload,
+                                              headers={"Content-Type": "application/json"},
+                                              method="POST")
+        with urllib.request.urlopen(req_replay, timeout=60) as resp:
+            replay = json.loads(resp.read().decode("utf-8"))
+        check("POST /api/ledger/replay 简单脚本终态仅 R2 连线",
+              replay["format"] == "pollination-ledger/1"
+              and replay["main_summary"]["edge_keys"] == [["s_fb", 1, "bee_fb", "D", "R2"]]
+              and replay["order_identical"] is True
+              and replay["clean_patched"]["reference_match"] is True
+              and replay["legacy"]["fails_as_expected"] is True
+              and len(replay["steps"]) == 7,
+              f"keys={replay['main_summary']['edge_keys']} steps={len(replay['steps'])}")
+        redeliver = next(s for s in replay["steps"] if s["op"]["op"] == "redeliver")
+        check("复盘响应含逐步快照与重送幂等回执",
+              redeliver["receipts"][-1]["outcome"] == "duplicate"
+              and {"slot_board", "dose_board", "diff", "claims"} <= set(replay["steps"][1].keys()),
+              redeliver["receipts"][-1]["outcome"])
+
+        meadow_payload = json.dumps({"script_id": "meadow_redeliver",
+                                     "season_id": "s_2024",
+                                     "order": "close_first"}).encode("utf-8")
+        req_meadow = urllib.request.Request(base + "/api/ledger/replay", data=meadow_payload,
+                                            headers={"Content-Type": "application/json"},
+                                            method="POST")
+        with urllib.request.urlopen(req_meadow, timeout=60) as resp:
+            meadow_replay = json.loads(resp.read().decode("utf-8"))
+        check("POST /api/ledger/replay 草地 2024 close_first：8 边参照一致、旧实现失败",
+              meadow_replay["main_summary"]["active_edges"] == 8
+              and meadow_replay["clean_patched"]["reference_match"] is True
+              and meadow_replay["order_identical"] is True
+              and meadow_replay["legacy"]["duplicate_count"] == 1
+              and any(v["code"] == "slot_double_occupancy"
+                      for v in meadow_replay["legacy"]["violations"]),
+              f"edges={meadow_replay['main_summary']['active_edges']} "
+              f"legacy={meadow_replay['legacy']['edge_count']}")
 
         status, body = get("/api/scenario/small_graph_expiry")
         small_scenario = json.loads(body.decode("utf-8"))["scenario"]
@@ -294,6 +343,15 @@ def test_cli_entrypoints() -> None:
     check("`python -m pollination.cli list` 退出 0", proc.returncode == 0, proc.stderr[-400:])
     check("CLI 列出旗舰场景", "staggered_meadows" in proc.stdout, proc.stdout[-300:])
 
+    proc_replay = subprocess.run(
+        [sys.executable, "-m", "pollination.cli", "replay", "duplicate_feedback"],
+        cwd=str(ROOT), env=env, capture_output=True, text=True, timeout=120,
+    )
+    check("`cli replay duplicate_feedback` 退出 0 且复盘结论通过",
+          proc_replay.returncode == 0 and "全部断言通过" in proc_replay.stdout
+          and "fails_as_expected=True" in proc_replay.stdout,
+          (proc_replay.stderr[-400:] + proc_replay.stdout[-500:]))
+
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "reference.json"
         proc = subprocess.run(
@@ -303,8 +361,8 @@ def test_cli_entrypoints() -> None:
         check("`cli reference --out` 退出 0", proc.returncode == 0, proc.stderr[-400:])
         if out.is_file():
             artifact = json.loads(out.read_text(encoding="utf-8"))
-            check("CLI 参照产物 8 例全 match",
-                  len(artifact.get("cases", [])) == 8
+            check("CLI 参照产物 10 例全 match",
+                  len(artifact.get("cases", [])) == 10
                   and all(c["match"] and not c["audit_problems"] for c in artifact["cases"]))
         else:
             check("CLI 参照产物文件写出", False, str(out))

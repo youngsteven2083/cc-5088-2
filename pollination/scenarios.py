@@ -384,15 +384,92 @@ def staggered_meadows() -> Scenario:
     )
 
 
+# 重复访问反馈（账本认领练习的简单样例） -------------------------------------
+
+def duplicate_visit_feedback() -> Scenario:
+    """一份花粉被重复访花回执触发多次结实的最小反馈样例。
+
+    路线只有 3 个真实访花事件：第0天访供体 D（白三叶，2 个花粉剂量槽）采粉；
+    第1天 D→R2（野豌豆，与白三叶兼容）合法结实；第2天（所有花的花期末日）
+    末次访花 D→R1（百脉根，与白三叶兼容、与 R2 野豌豆不兼容）占用 R1 第 1
+    花位并消耗 D 的最后一个剂量槽。复盘脚本会在花期关闭同刻重送末次访花，
+    并演示账本去重、撤回补偿与收获。
+    """
+    fb_species = [
+        Species(id="clover", name="白车轴草（供体 D 的物种）", color="#7cb342"),
+        Species(id="trefoil", name="百脉根（末次受体 R1）", color="#ffb300"),
+        Species(id="vetch", name="野豌豆（另一株受体 R2）", color="#7e57c2"),
+    ]
+    fb_compat = Compatibility(links=[
+        {"a": "clover", "b": "trefoil", "ok": True, "note": "白三叶花粉可配百脉根 R1"},
+        {"a": "clover", "b": "vetch", "ok": True, "note": "白三叶花粉可配野豌豆 R2"},
+        {"a": "vetch", "b": "trefoil", "ok": False, "note": "R2 上采集的野豌豆花粉不能配 R1"},
+    ])
+    season = Season(
+        id="s_fb",
+        name="反馈季 · 重复访问账本",
+        habitat=Habitat(
+            id="h_fb", name="反馈练习栖地",
+            pollen_ttl_days=4, rain_days=[],
+            temperature_c=21.0, wind_ms=1.0,
+            note="晴暖无雨、花粉时效 4 天；三株花同在第 0–2 天开花，第 2 天为花期关闭日。",
+        ),
+        plots=[Plot(
+            id="plot_fb", name="反馈地块（供体 D + 受体 R1/R2）",
+            x=0.05, y=0.12, w=0.90, h=0.80,
+            plants=[
+                Plant(id="D", species_id="clover", plot_id="plot_fb",
+                      name="供体株 D（白三叶 · 2 个花粉剂量槽）", slots=1, pollen_doses=2,
+                      x=0.18, y=0.52),
+                Plant(id="R1", species_id="trefoil", plot_id="plot_fb",
+                      name="末次受体 R1（百脉根 · 2 个花位）", slots=2, pollen_doses=2,
+                      x=0.72, y=0.30),
+                Plant(id="R2", species_id="vetch", plot_id="plot_fb",
+                      name="另一株受体 R2（野豌豆 · 唯一花位）", slots=1, pollen_doses=2,
+                      x=0.74, y=0.74),
+            ],
+        )],
+        bloom_windows=[w("D", 0, 2), w("R1", 0, 2), w("R2", 0, 2)],
+    )
+    group = PollinatorGroup(
+        id="g_fb", name="反馈蜂群（单只访花者 F1）", arrival_day=0,
+        description="路线：第0天 D 采粉 → 第1天 R2 结实 → 第2天花期末日末次落访 R1。",
+        pollinators=[Pollinator(
+            id="bee_fb", name="反馈蜂 F1", color="#ec407a",
+            route=[VisitPlan(0, "D"), VisitPlan(1, "R2"), VisitPlan(2, "R1")],
+        )],
+    )
+    return Scenario(
+        id="duplicate_visit_feedback",
+        name="重复访问反馈：一份花粉不得多次结实（账本样例）",
+        description=(
+            "最小复现样例：同一末次访花事件在花期关闭同刻被通知总线重送。"
+            "旧实现没有事件身份账本，把重送当成新访花/重发成功回执，令 D 花粉的"
+            "同一剂量槽第二次结实、重复多算 R1 花位；修补后访问事件先由花株账本按"
+            "事件 UID 认领（重送只返回既有认领），果实系统在收获时才按真正受粉的"
+            "花位生成种子。撤回末次访花后，其种子谱系与 R1 花位占用一起补偿消退，"
+            "另一株 R2 已形成的果实（D→R2）不受影响。"
+        ),
+        species=fb_species,
+        compatibility=fb_compat,
+        seasons=[season],
+        groups=[group],
+        pollen_ttl_days=4,
+        default_policy="fcfs",
+    )
+
+
 BUILTIN_SCENARIOS: dict[str, Scenario] = {
     "practice_boundary": practice_boundary(),
     "small_graph_expiry": small_graph_expiry(),
     "policy_competition": policy_competition(),
     "staggered_meadows": staggered_meadows(),
+    "duplicate_visit_feedback": duplicate_visit_feedback(),
 }
 
 # 样例库默认落盘的场景
-SAMPLE_SCENARIO_IDS = ["staggered_meadows", "small_graph_expiry", "policy_competition"]
+SAMPLE_SCENARIO_IDS = ["staggered_meadows", "duplicate_visit_feedback",
+                       "small_graph_expiry", "policy_competition"]
 
 
 def get_scenario(scenario_id: str) -> Scenario:

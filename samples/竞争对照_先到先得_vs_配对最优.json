@@ -3,7 +3,7 @@
   "name": "竞争对照：先到先得 vs 配对最优",
   "scenario_id": "policy_competition",
   "scenario_name": "竞争对照：先到先得 vs 配对最优",
-  "saved_at": "2026-12-05T05:08:49+00:00",
+  "saved_at": "2026-12-05T07:27:17+00:00",
   "scenario": {
     "schema": "pollination-scenario/1",
     "id": "policy_competition",

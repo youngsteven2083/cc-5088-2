@@ -429,6 +429,11 @@ const REASON_LABELS = {
   no_dose: "剂量耗尽",
   slot_full: "花位已满",
   not_selected_optimal: "最优未选中",
+  withdrawn: "已撤回补偿",
+  duplicate: "重复幂等",
+  claimed: "账本已认领",
+  bloom_closed: "花期关闭通知",
+  harvested: "已收获",
 };
 function reasonLabel(code) { return REASON_LABELS[code] || code; }
 
@@ -596,6 +601,7 @@ async function loadScenario(id) {
   populateScenarioSelect();
   populateControls();
   await runSim();
+  replayOnMainScenarioChanged();
 }
 
 /* ---------------- 小图重走视图 ---------------- */
@@ -824,6 +830,7 @@ async function openSample(file) {
     populateControls();
     renderLevelDynamic();
     updateRefBadge();
+    replayOnMainScenarioChanged();
     switchView("level");
     toast(`已打开独立样例《${env.name}》，显示存档时的输出`);
   } catch (err) {
@@ -854,6 +861,454 @@ async function saveCurrentSample() {
     msg.className = "hint err";
     msg.textContent = `保存失败：${err.message}`;
   }
+}
+
+/* ---------------- 花株账本复盘台 ---------------- */
+
+const replay = {
+  scripts: [],
+  scenario: null,
+  scriptId: "duplicate_feedback",
+  seasonId: "s_fb",
+  order: "receipt_first",
+  report: null,
+  index: 0,
+  timer: null,
+  selectedEdgeId: null,
+  busy: false,
+  loaded: false,
+};
+
+const REPLAY_OP_META = {
+  deliver: { label: "投递", cls: "op-deliver" },
+  redeliver: { label: "重送", cls: "op-redeliver" },
+  withdraw: { label: "撤回", cls: "op-withdraw" },
+  close_bloom: { label: "关闭", cls: "op-close" },
+  harvest: { label: "收获", cls: "op-harvest" },
+};
+
+const REPLAY_OUTCOME_LABELS = {
+  claimed: "账本已认领",
+  duplicate: "重复投递 · 幂等忽略",
+  withdrawn: "撤回补偿完成",
+  withdraw_no_claim: "撤回：无认领",
+  withdraw_already: "重复撤回 · 幂等",
+  bloom_closed: "花期关闭通知已入账",
+  harvested: "果实系统已收获",
+  pollen_expired: "花粉恰好过期",
+  no_pollen: "携带负载不可用/无花粉",
+  incompatible: "物种不兼容",
+  slot_full: "花位已满",
+  rain_skipped: "雨日停访",
+  not_in_bloom: "不在花期",
+  redeliver_unclaimed: "重送：此前未认领",
+  unknown_event: "未知事件身份",
+};
+
+const LEGACY_VIOLATION_LABELS = {
+  duplicate_fruit: "重复结实",
+  pollen_slot_reused: "同一供粉剂量槽二次引用",
+  slot_double_occupancy: "花位重复占用",
+};
+
+function replayOpMeta(op) {
+  return REPLAY_OP_META[op] || { label: op, cls: "op-other" };
+}
+
+function replayOutcomeBadgeClass(outcome) {
+  if (["claimed", "harvested"].includes(outcome)) return "effective";
+  if (outcome === "duplicate") return "duplicate";
+  if (outcome === "withdrawn" || outcome === "withdraw_no_claim") return "withdrawn";
+  if (outcome === "bloom_closed") return "bloom_closed";
+  return outcome || "no_pollen";
+}
+
+async function initReplay() {
+  const data = await apiGet("/api/ledger/scripts");
+  replay.scripts = data.scripts || [];
+  const sel = $("#replay-script-select");
+  sel.innerHTML = replay.scripts
+    .map((s) => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join("");
+  sel.value = replay.scriptId;
+  replay.loaded = true;
+  await onReplayScriptChange();
+}
+
+async function onReplayScriptChange() {
+  replay.scriptId = $("#replay-script-select").value || replay.scriptId;
+  stopReplayTimer();
+  replay.index = 0;
+  replay.selectedEdgeId = null;
+  const entry = replay.scripts.find((s) => s.id === replay.scriptId);
+
+  let seasonIds = [];
+  if (entry?.season_options?.length) seasonIds = entry.season_options.slice();
+  else if (entry?.season_id) seasonIds = [entry.season_id];
+  else seasonIds = (state.scenario?.seasons || []).map((s) => s.id);
+  if (!seasonIds.includes(replay.seasonId)) replay.seasonId = seasonIds[0] || "";
+
+  const seasonSel = $("#replay-season-select");
+  seasonSel.innerHTML = seasonIds
+    .map((id) => `<option value="${esc(id)}"${id === replay.seasonId ? " selected" : ""}>${esc(id)}</option>`)
+    .join("");
+  seasonSel.value = replay.seasonId;
+
+  if (entry?.scenario_id) {
+    await loadScenario(entry.scenario_id);
+    replay.scenario = state.scenario;
+  } else {
+    replay.scenario = state.scenario;
+    if (!seasonIds.length) {
+      seasonIds = (state.scenario?.seasons || []).map((s) => s.id);
+      seasonSel.innerHTML = seasonIds
+        .map((id) => `<option value="${esc(id)}"${id === replay.seasonId ? " selected" : ""}>${esc(id)}</option>`)
+        .join("");
+      seasonSel.value = replay.seasonId;
+    }
+  }
+  $$("#replay-order-switch button").forEach((b) =>
+    b.classList.toggle("active", b.dataset.order === replay.order));
+  await runReplay();
+}
+
+function replayOnMainScenarioChanged() {
+  if (!replay.loaded || replay.scriptId !== "ledger_timeline") return;
+  replay.scenario = state.scenario;
+  replay.seasonId = state.seasonId || replay.seasonId;
+  const seasonSel = $("#replay-season-select");
+  const ids = (state.scenario?.seasons || []).map((s) => s.id);
+  if (!ids.includes(replay.seasonId)) replay.seasonId = ids[0] || "";
+  seasonSel.innerHTML = ids
+    .map((id) => `<option value="${esc(id)}"${id === replay.seasonId ? " selected" : ""}>${esc(id)}</option>`)
+    .join("");
+  seasonSel.value = replay.seasonId;
+  replay.index = 0;
+  replay.selectedEdgeId = null;
+  runReplay().catch((err) => toast(err.message, false));
+}
+
+async function runReplay() {
+  if (replay.busy) return;
+  if (!replay.scenario) return;
+  replay.busy = true;
+  const playBtn = $("#replay-play");
+  if (playBtn) playBtn.disabled = true;
+  try {
+    const body = {
+      script_id: replay.scriptId,
+      order: replay.order,
+      scenario: replay.scenario,
+      season_id: replay.seasonId || null,
+    };
+    const report = await apiPost("/api/ledger/replay", body);
+    replay.report = report;
+    replay.seasonId = report.season_id;
+    replay.index = 0;
+    replay.selectedEdgeId = null;
+    renderReplayVerdict(report);
+    renderReplayTradeoff(report);
+    renderReplayChips(report);
+    renderReplayStep();
+  } catch (err) {
+    toast(`账本复盘加载失败：${err.message}`, false);
+  } finally {
+    replay.busy = false;
+    if (playBtn) playBtn.disabled = false;
+  }
+}
+
+function replayCurrentStep() {
+  return replay.report ? replay.report.steps[replay.index] : null;
+}
+
+function renderReplayStep() {
+  const rep = replay.report;
+  const step = replayCurrentStep();
+  if (!rep || !step) return;
+
+  $("#replay-step-counter").textContent = `${replay.index + 1} / ${rep.steps.length}`;
+  $("#replay-reset").disabled = replay.index === 0;
+  $("#replay-prev").disabled = replay.index === 0;
+  $("#replay-next").disabled = replay.index >= rep.steps.length - 1;
+  $$("#replay-chips .replay-chip").forEach((c, i) => c.classList.toggle("active", i === replay.index));
+
+  drawMap($("#replay-svg"), replay.scenario, { seasons: [step.season] }, {
+    seasonId: step.season.season_id,
+    selectedEdgeId: replay.selectedEdgeId,
+    showFailed: false,
+    onEdgeClick: selectReplayEdge,
+    overlay: (svg, ctx) => drawReplayOverlay(svg, ctx, step),
+  });
+
+  renderReplayEdgeOptions(step);
+  renderReplayStepLine(step);
+  renderReplayDiff(step);
+  renderReplayBoards(step);
+  renderReplayTrace(step, replay.selectedEdgeId);
+  renderReplayLog(step);
+}
+
+function renderReplayEdgeOptions(step) {
+  const sel = $("#replay-edge-select");
+  const edges = step.season.edges;
+  if (replay.selectedEdgeId && !edges.some((e) => e.edge_id === replay.selectedEdgeId)) {
+    replay.selectedEdgeId = null;
+  }
+  sel.innerHTML =
+    `<option value="">— 当前步 ${edges.length} 条有效连线：点击地图或在此选取 —</option>` +
+    edges.map((e) => `<option value="${esc(e.edge_id)}"${e.edge_id === replay.selectedEdgeId ? " selected" : ""}>` +
+      `${esc(e.edge_id)} · 第${e.day}天 ${esc(e.donor_plant_id)}→${esc(e.recipient_plant_id)} · 花位#${e.slot_index + 1}` +
+      `</option>`).join("");
+}
+
+function selectReplayEdge(edgeId) {
+  replay.selectedEdgeId = edgeId || null;
+  $("#replay-edge-select").value = replay.selectedEdgeId || "";
+  renderReplayStep();
+}
+
+function renderReplayStepLine(step) {
+  const meta = replayOpMeta(step.op.op);
+  const receipt = step.receipts[step.receipts.length - 1];
+  const outcome = receipt ? REPLAY_OUTCOME_LABELS[receipt.outcome] || reasonLabel(receipt.outcome) || receipt.outcome : "";
+  $("#replay-step-line").innerHTML = `
+    <div class="replay-step-head">
+      <span class="replay-op-badge ${meta.cls}">${meta.label}</span>
+      ${step.op.uid ? `<code class="replay-uid">${esc(step.op.uid)}</code>` : `<code class="replay-uid">${esc(step.op.plant_id || step.op.tick || "")}</code>`}
+      ${receipt ? `<span class="badge ${replayOutcomeBadgeClass(receipt.outcome)}">${esc(outcome)}</span>` : ""}
+    </div>
+    <div class="replay-step-label">${esc(step.label)}</div>
+    ${receipt?.detail ? `<div class="replay-receipt-detail">${esc(receipt.detail)}</div>` : ""}`;
+}
+
+function renderReplayDiff(step) {
+  const d = step.diff;
+  const chips = [];
+  d.added_edges.forEach((e) => chips.push(
+    `<span class="diff-badge add">＋连线 ${esc(e.donor_plant_id)}→${esc(e.recipient_plant_id)} 第${e.day}天 花位#${e.slot_index + 1}</span>`));
+  d.removed_edges.forEach((e) => chips.push(
+    `<span class="diff-badge remove">－连线 ${esc(e.donor_plant_id)}→${esc(e.recipient_plant_id)} 第${e.day}天 花位#${e.slot_index + 1}</span>`));
+  d.added_seeds.forEach((s) => chips.push(
+    `<span class="diff-badge add">＋种子 ${esc(s[0])} 花位#${Number(s[1]) + 1} · 供体${esc(s[2])} · ${esc(s[3])}</span>`));
+  d.removed_seeds.forEach((s) => chips.push(
+    `<span class="diff-badge remove">－种子 ${esc(s[0])} 花位#${Number(s[1]) + 1} · 供体${esc(s[2])} · ${esc(s[3])}</span>`));
+  $("#replay-diff").innerHTML = chips.length
+    ? chips.join("")
+    : `<span class="diff-none">本步无连线 / 种子增减（操作仅记录回执或通知）</span>`;
+}
+
+function renderReplayBoards(step) {
+  $("#replay-slots").innerHTML = step.slot_board.map((b) => {
+    const stateCls = b.status === "free" ? "free" : b.status === "withdrawn" ? "withdrawn" : "occupied";
+    const stateTxt = b.status === "free" ? "空闲"
+      : b.status === "withdrawn" ? `已撤回释放 · ${b.claim_uid || ""}`
+      : `${b.occupied_by} · ${b.claim_uid || ""}`;
+    return `<div class="board-cell slot ${stateCls}" title="${esc(b.epoch_id)}">
+      <span class="bc-name">${esc(b.plant_id)} · 花位#${b.slot_index + 1}</span>
+      <span class="bc-state">${esc(stateTxt)}</span>
+    </div>`;
+  }).join("");
+
+  $("#replay-doses").innerHTML = step.dose_board.map((b) => {
+    const stateCls = b.status === "free" ? "free" : "consumed";
+    const stateTxt = b.status === "free" ? "待消耗" : `${b.consumed_by} · ${b.claim_uid || ""}`;
+    return `<div class="board-cell dose ${stateCls}" title="负载 ${esc(b.load_id)} 第${b.dose_no} 个剂量槽（采集于第${b.collected_day}天，TTL ${b.ttl_days}）">
+      <span class="bc-name">${esc(b.load_id)} · 剂量槽#${b.dose_no}（供体 ${esc(b.source_plant_id)}）</span>
+      <span class="bc-state">${esc(stateTxt)}</span>
+    </div>`;
+  }).join("");
+}
+
+function renderReplayTrace(step, edgeId) {
+  const box = $("#replay-trace");
+  if (!edgeId) {
+    box.innerHTML = `<p class="muted">在复看地图上点击一条有效连线，或用上方下拉框单独选取；此处展示 连线 → 账本认领 → 访花回执 → 花粉剂量槽 → 供体 的完整谱系。</p>`;
+    return;
+  }
+  const edge = step.season.edges.find((e) => e.edge_id === edgeId);
+  if (!edge) {
+    box.innerHTML = `<p class="muted">该连线在当前步骤已不存在（可能已被撤回补偿移除）。请切换到更早的步骤，或改选当前步的其他连线。</p>`;
+    return;
+  }
+  const claim = step.claims.find((c) => c.uid === edge.visit_id);
+  const visit = step.season.visits.find((v) => v.visit_id === edge.visit_id);
+  const load = step.season.loads.find((l) => l.load_id === edge.load_id);
+  const seed = step.season.seeds.find((s) => s.edge_id === edge.edge_id);
+  const chain = [
+    `有效连线 <span class="seed-id">${esc(edge.edge_id)}</span>：供体 ${esc(edge.donor_plant_name || edge.donor_plant_id)}（${esc(edge.donor_species_id)}）→ 受体 ${esc(edge.recipient_plant_name || edge.recipient_plant_id)}，第 ${edge.day} 天，花位#${edge.slot_index + 1}`,
+    claim
+      ? `花株账本认领 <b>${esc(claim.claim_id)}</b>：绑定花期纪元 <code>${esc(claim.epoch_id)}</code> 与花位 #${claim.slot_index + 1}；认领状态 ${claim.status === "active" ? "有效" : "已撤回"}`
+      : "账本认领记录缺失",
+    `真正受粉的访花事件 <code>${esc(edge.visit_id)}</code>：${esc(edge.pollinator_name || edge.pollinator_id)}（群 ${esc(edge.group_id)}）第 ${edge.day} 天抵达；回执结果 <span class="badge ${replayOutcomeBadgeClass(visit?.result || "claimed")}">${esc(reasonLabel(visit?.result || "effective"))}</span>`,
+    `花粉剂量槽 <code>${esc(edge.load_id)}</code> #${(claim?.dose_index ?? edge.dose_index ?? 0) + 1}：来源供体 ${esc(load?.source_plant_name || edge.donor_plant_id)}，第 ${load?.collected_day ?? edge.collected_day} 天采集，TTL ${edge.ttl_days} 天，授粉粉龄 ${edge.pollen_age_days}（认领即刻消耗 1 剂量）`,
+    seed
+      ? `果实系统收获种子 <span class="seed-id">${esc(seed.seed_id)}</span>（收获后按存活认领物化）`
+      : "当前步骤尚未收获：种子将在 harvest 操作后按存活认领生成",
+  ];
+  box.innerHTML = `<ol class="chain">${chain.map((c) => `<li>${c}</li>`).join("")}</ol>` +
+    `<p class="hint" style="margin-top:8px">三重唯一约束核对：事件 UID=${esc(edge.visit_id)} 仅一次认领；花位 (${esc(claim?.epoch_id || "")}, ${esc(edge.recipient_plant_id)}, #${edge.slot_index + 1}) 唯一；剂量槽 (${esc(edge.load_id)}, #${(claim?.dose_index ?? 0) + 1}) 唯一。</p>`;
+}
+
+function renderReplayLog(step) {
+  const list = $("#replay-log-list");
+  list.innerHTML = step.receipts.map((r) => {
+    const meta = replayOpMeta(r.op);
+    return `<li>
+      <span class="replay-log-step">#${r.step}</span>
+      <span class="replay-op-badge mini ${meta.cls}">${meta.label}</span>
+      <code>${esc(r.uid || "-")}</code>
+      <span class="badge ${replayOutcomeBadgeClass(r.outcome)}">${esc(REPLAY_OUTCOME_LABELS[r.outcome] || r.outcome)}</span>
+      ${r.detail ? `<div class="hint">${esc(r.detail)}</div>` : ""}
+    </li>`;
+  }).join("");
+  list.scrollTop = list.scrollHeight;
+}
+
+function renderReplayChips(rep) {
+  const box = $("#replay-chips");
+  box.innerHTML = rep.steps.map((s, i) => {
+    const meta = replayOpMeta(s.op.op);
+    const uidShort = s.op.uid ? s.op.uid.replace(/^V-[^-]+-/, "") : (s.op.plant_id || "·");
+    return `<button type="button" class="replay-chip ${meta.cls}" data-index="${i}" title="${esc(s.label)}">
+      <span class="rc-idx">${i}</span><span class="rc-op">${meta.label}</span><span class="rc-uid">${esc(uidShort)}</span>
+    </button>`;
+  }).join("");
+  $$(".replay-chip", box).forEach((b) => b.addEventListener("click", () => {
+    stopReplayTimer();
+    replay.index = Number(b.dataset.index);
+    renderReplayStep();
+  }));
+}
+
+function renderReplayVerdict(rep) {
+  const ms = rep.main_summary;
+  const cp = rep.clean_patched;
+  const leg = rep.legacy;
+  const problems = ms.invariant_problems || [];
+  const verdictOk = !problems.length && !rep.main_audit_problems.length
+    && rep.order_identical && cp.reference_match && !cp.audit_problems.length
+    && leg.fails_as_expected;
+  const box = $("#replay-verdict");
+  box.className = "replay-verdict " + (verdictOk ? "ok" : "fail");
+  const keyCodes = (keys) => keys.map((k) =>
+    `<code>${esc(k[0])}·第${k[1]}天·${esc(k[3])}→${esc(k[4])}·${esc(k[2])}</code>`).join("");
+  box.innerHTML = `
+    <div class="rv-head">${verdictOk
+      ? "复盘结论：账本修补成立 —— 同一供粉槽无法第二次结实；旧实现按预期失败"
+      : "复盘结论存在未满足项，请查看下方卡片"}</div>
+    <div class="rv-grid">
+      <div class="rv-card rv-main">
+        <h4>账本主复盘 · 当前脚本终态</h4>
+        <div class="rv-nums"><b>${ms.active_edges}</b> 条有效连线 · <b>${ms.seeds}</b> 枚种子 · <b>${ms.active_claims}</b> 个存活认领</div>
+        <div class="rv-tags">
+          <span class="badge duplicate">重复回执 ${ms.duplicate_receipts}</span>
+          <span class="badge ${ms.withdrawn_claims ? "withdrawn" : "effective"}">撤回认领 ${ms.withdrawn_claims}</span>
+          <span class="badge ${problems.length ? "incompatible" : "effective"}">账本不变量 ${problems.length ? problems.length + " 项问题" : "无问题"}</span>
+          <span class="badge ${rep.main_audit_problems.length ? "incompatible" : "effective"}">场景审计 ${rep.main_audit_problems.length ? "有问题" : "通过"}</span>
+        </div>
+        <div class="rv-keys">${keyCodes(ms.edge_keys) || '<span class="muted">无连线</span>'}</div>
+      </div>
+      <div class="rv-card rv-clean">
+        <h4>干净重放（保留重送、去掉撤回）· 已修补配对</h4>
+        <div class="rv-nums"><b>${cp.summary.active_edges}</b> 条连线，独立参照 <b>${cp.reference_keys.length}</b> 条</div>
+        <div class="rv-tags">
+          <span class="badge ${cp.reference_match ? "effective" : "incompatible"}">独立参照${cp.reference_match ? "逐连线一致" : "不一致"}</span>
+          <span class="badge ${cp.audit_problems.length ? "incompatible" : "effective"}">审计${cp.audit_problems.length ? "有问题" : "通过"}</span>
+          <span class="badge ${rep.order_identical ? "effective" : "incompatible"}">两种通知序${rep.order_identical ? "认领集合一致" : "不一致"}</span>
+        </div>
+        <div class="rv-keys">${keyCodes(cp.summary.edge_keys)}</div>
+      </div>
+      <div class="rv-card rv-legacy">
+        <h4>旧实现反馈路径（无认领账本）</h4>
+        <div class="rv-nums">旧管线 <b>${leg.edge_count}</b> 条连线（首次基线 ${rep.baseline_engine.edge_count} ＋重送重复 ${leg.duplicate_count}）· ${leg.seed_count} 枚种子</div>
+        <div class="rv-tags">
+          ${leg.violations.map((v) => `<span class="badge incompatible" title="${esc(v.detail)}">${esc(LEGACY_VIOLATION_LABELS[v.code] || v.code)}</span>`).join("")}
+          <span class="badge ${leg.fails_as_expected ? "incompatible" : "effective"}">${leg.fails_as_expected ? "如期复现失败" : "未复现"}</span>
+        </div>
+        <details class="rv-details"><summary>违例详情（${leg.violations.length}）</summary>
+          <ul>${leg.violations.map((v) => `<li><b>${esc(LEGACY_VIOLATION_LABELS[v.code] || v.code)}</b>：${esc(v.detail)}</li>`).join("")}</ul>
+        </details>
+      </div>
+    </div>`;
+}
+
+function renderReplayTradeoff(rep) {
+  $("#replay-tradeoff").innerHTML = rep.design_tradeoff
+    .map((t) => `<li>${esc(t)}</li>`).join("");
+}
+
+function drawReplayOverlay(svg, ctx, step) {
+  const { plants, xy: toXY, svgEl: se, svgText: st } = ctx;
+
+  step.season.visits.filter((v) => v.result === "withdrawn").forEach((v) => {
+    const claim = step.claims.find((c) => c.uid === v.visit_id);
+    const target = plants[v.plant_id];
+    const src = claim?.donor_plant_id ? plants[claim.donor_plant_id] : null;
+    if (!target || !src || (src.id === target.id)) return;
+    const a = toXY(src);
+    const b = toXY(target);
+    const g = quadGeometry(a, b, 20);
+    const path = se("path", { d: g.d, class: "withdrawn-ghost", "pointer-events": "none" }, svg);
+    const title = se("title", {}, path);
+    title.textContent = `已撤回补偿 ${v.visit_id}：${claim.donor_plant_id}→${v.plant_id} 的连线谱系与花位占用已成对消退`;
+    const mid = quadPointAt(g, 0.5);
+    st(svg, mid.x, mid.y + 22, "已撤回 · 谱系消退", { class: "withdrawn-label" });
+  });
+
+  if ($("#replay-show-legacy")?.checked && replay.report) {
+    const redeliverIdx = replay.report.steps.findIndex((s) => s.op.op === "redeliver");
+    if (replay.index >= redeliverIdx) {
+      replay.report.legacy.emissions.forEach((em) => {
+        const e = em.edge;
+        const donor = plants[e.donor_plant_id];
+        const recip = plants[e.recipient_plant_id];
+        if (!donor || !recip) return;
+        const a = toXY(donor);
+        const b = toXY(recip);
+        const g = quadGeometry(a, b, -34);
+        const path = se("path", { d: g.d, class: "legacy-dup-path", "pointer-events": "none" }, svg);
+        const title = se("title", {}, path);
+        title.textContent = `旧实现重复结实 ${e.edge_id}：${e.donor_plant_id}→${e.recipient_plant_id}（重送 ${e.redeliver_of}，同一剂量槽二次引用）`;
+        const mid = quadPointAt(g, 0.5);
+        st(svg, mid.x, mid.y - 20, "旧实现重复连线", { class: "legacy-dup-label" });
+      });
+    }
+  }
+}
+
+function replayGo(delta) {
+  if (!replay.report) return;
+  replay.index = Math.max(0, Math.min(replay.report.steps.length - 1, replay.index + delta));
+  renderReplayStep();
+}
+
+function stopReplayTimer() {
+  if (replay.timer) {
+    clearInterval(replay.timer);
+    replay.timer = null;
+  }
+  const btn = $("#replay-play");
+  if (btn) btn.textContent = "▶ 自动播放";
+}
+
+function toggleReplayPlay() {
+  if (!replay.report) return;
+  if (replay.timer) {
+    stopReplayTimer();
+    return;
+  }
+  if (replay.index >= replay.report.steps.length - 1) replay.index = 0;
+  const btn = $("#replay-play");
+  btn.textContent = "⏸ 暂停";
+  replay.timer = setInterval(() => {
+    if (replay.index >= replay.report.steps.length - 1) {
+      stopReplayTimer();
+      renderReplayStep();
+      return;
+    }
+    replay.index += 1;
+    renderReplayStep();
+  }, 1150);
 }
 
 /* ---------------- 视图切换与初始化 ---------------- */
@@ -908,6 +1363,43 @@ function bindEvents() {
     small.day = 0;
     renderSmall();
   });
+
+  $("#replay-script-select").addEventListener("change", () => {
+    onReplayScriptChange().catch((err) => toast(err.message, false));
+  });
+  $("#replay-season-select").addEventListener("change", (e) => {
+    replay.seasonId = e.target.value;
+    replay.index = 0;
+    replay.selectedEdgeId = null;
+    stopReplayTimer();
+    runReplay().catch((err) => toast(err.message, false));
+  });
+  $$("#replay-order-switch button").forEach((b) => b.addEventListener("click", () => {
+    if (replay.order === b.dataset.order) return;
+    replay.order = b.dataset.order;
+    $$("#replay-order-switch button").forEach((x) => x.classList.toggle("active", x === b));
+    replay.index = 0;
+    stopReplayTimer();
+    runReplay().catch((err) => toast(err.message, false));
+  }));
+  $("#replay-reset").addEventListener("click", () => {
+    stopReplayTimer();
+    replay.index = 0;
+    renderReplayStep();
+  });
+  $("#replay-prev").addEventListener("click", () => { stopReplayTimer(); replayGo(-1); });
+  $("#replay-next").addEventListener("click", () => { stopReplayTimer(); replayGo(1); });
+  $("#replay-play").addEventListener("click", toggleReplayPlay);
+  $("#replay-edge-select").addEventListener("change", (e) => selectReplayEdge(e.target.value || null));
+  $("#replay-show-legacy").addEventListener("change", () => renderReplayStep());
+  $("#replay-guide-simple").addEventListener("click", () => {
+    $("#replay-script-select").value = "duplicate_feedback";
+    onReplayScriptChange().catch((err) => toast(err.message, false));
+  });
+  $("#replay-guide-meadow").addEventListener("click", () => {
+    $("#replay-script-select").value = "meadow_redeliver";
+    onReplayScriptChange().catch((err) => toast(err.message, false));
+  });
 }
 
 async function init() {
@@ -918,6 +1410,7 @@ async function init() {
     state.samples = data.samples || [];
     populateScenarioSelect();
     await loadScenario("staggered_meadows");
+    initReplay().catch((err) => toast(`复盘台初始化失败：${err.message}`, false));
   } catch (err) {
     $("#trace-detail").innerHTML = `<p class="muted">初始化失败：${esc(err.message)}<br>请确认通过 <code>python3 run_gui.py</code> 启动服务。</p>`;
   }

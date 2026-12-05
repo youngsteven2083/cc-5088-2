@@ -59,6 +59,240 @@ def _keys(result) -> set[tuple]:
     return {e.key() for e in result.all_edges()}
 
 
+def _ledger_step(report: dict[str, Any], op_name: str, uid: str | None = None) -> dict[str, Any] | None:
+    for step in report["steps"]:
+        op = step["op"]
+        if op["op"] == op_name and (uid is None or op.get("uid") == uid):
+            return step
+    return None
+
+
+def _ledger_replay_section(report: AssertionReport) -> None:
+    """第 9 段：花株账本认领 / 重送去重 / 撤回补偿 / 同刻通知序 / 旧实现对照。"""
+    from .ledger import (
+        run_replay_report,
+        run_session,
+        build_script,
+        script_catalog,
+        Operation,
+        OP_WITHDRAW,
+        SCRIPT_TIMELINE,
+        ORDER_RECEIPT_FIRST,
+    )
+    from .results import ScenarioResult
+
+    fb = run_replay_report({"script_id": "duplicate_feedback", "order": ORDER_RECEIPT_FIRST})
+    ms = fb["main_summary"]
+    report.check(
+        "账本简单样例：撤回末次访花后终态仅保留 R2 的 D→R2 连线与 1 枚种子",
+        ms["edge_keys"] == [["s_fb", 1, "bee_fb", "D", "R2"]] and ms["seeds"] == 1
+        and ms["withdrawn_claims"] == 1,
+        f"edge_keys={ms['edge_keys']} seeds={ms['seeds']}",
+    )
+
+    redeliver_step = _ledger_step(fb, "redeliver")
+    report.check(
+        "重送步骤回执为 duplicate 且该步零新增连线/种子（事件 UID 幂等）",
+        redeliver_step is not None
+        and redeliver_step["receipts"][-1]["outcome"] == "duplicate"
+        and redeliver_step["diff"]["added_edges"] == []
+        and redeliver_step["diff"]["added_seeds"] == [],
+        f"step={redeliver_step['step'] if redeliver_step else None}",
+    )
+
+    withdraw_step = _ledger_step(fb, "withdraw")
+    removed = withdraw_step["diff"]["removed_edges"] if withdraw_step else []
+    harvest_step = _ledger_step(fb, "harvest")
+    report.check(
+        "规定编排（重送 → 撤回 → 收获）：撤回步即时移除 R1 的 D→R1 连线并释放花位；"
+        "随后收获只物化 R2 种子，R1 谱系根本不生成，R2 果实不回滚",
+        withdraw_step is not None
+        and any(e["donor_plant_id"] == "D" and e["recipient_plant_id"] == "R1" for e in removed)
+        and harvest_step is not None
+        and harvest_step["diff"]["added_seeds"] == [["R2", 0, "D", "V-s_fb-002"]]
+        and ms["seeds"] == 1 and ms["edge_keys"] == [["s_fb", 1, "bee_fb", "D", "R2"]],
+        f"removed_edges={removed} harvest_added_seeds="
+        f"{harvest_step['diff']['added_seeds'] if harvest_step else None}",
+    )
+
+    sc_fb = BUILTIN_SCENARIOS["duplicate_visit_feedback"]
+    season_fb = sc_fb.seasons[0]
+    canonical_ops = build_script("duplicate_feedback", sc_fb, season_fb)
+    hf_ops = [op for op in canonical_ops if op.op != OP_WITHDRAW]
+    harvest_op = next(op for op in hf_ops if op.op == "harvest")
+    hf_ops.remove(harvest_op)
+    hf_ops.append(harvest_op)
+    hf_ops.append(Operation(
+        op=OP_WITHDRAW, uid="V-s_fb-003", day=2, plant_id="R1",
+        pollinator_id="bee_fb", group_id="g_fb", label="收获已完成后再撤回末次访花"))
+    sess_hf = run_session(sc_fb, season_fb, hf_ops, order=ORDER_RECEIPT_FIRST)
+    wd_hf = next(s for s in sess_hf.snapshots if s["op"]["op"] == "withdraw")
+    hf_final = sess_hf.snapshots[-1]["season"]
+    report.check(
+        "反向时序（先收获、谱系已物化，再撤回）：撤回补偿同步移除 R1 种子谱系与连线，"
+        "花位/剂量成对释放，终态仍只有 R2 果实",
+        any(e["donor_plant_id"] == "D" and e["recipient_plant_id"] == "R1"
+            for e in wd_hf["diff"]["removed_edges"])
+        and wd_hf["diff"]["removed_seeds"] == [["R1", 0, "D", "V-s_fb-003"]]
+        and [ (e["donor_plant_id"], e["recipient_plant_id"]) for e in hf_final["edges"]] == [("D", "R2")]
+        and [s["recipient_plant_id"] for s in hf_final["seeds"]] == ["R2"]
+        and sess_hf.invariant_problems() == [],
+        f"wd_removed_edges={wd_hf['diff']['removed_edges']} "
+        f"wd_removed_seeds={wd_hf['diff']['removed_seeds']} "
+        f"final={[(e['donor_plant_id'], e['recipient_plant_id']) for e in hf_final['edges']]}",
+    )
+
+    final = fb["steps"][-1]
+    r1_board = [b for b in final["slot_board"] if b["plant_id"] == "R1"]
+    r2_board = [b for b in final["slot_board"] if b["plant_id"] == "R2"]
+    d_doses = [b for b in final["dose_board"] if b["load_id"] == "L-s_fb-001"]
+    report.check(
+        "撤回补偿后 R1 花位占用一起消退（occupied_by 清空且板上保留 withdrawn 痕迹）、"
+        "D 第 2 剂量槽归还；R2 花位与 D 第 1 剂量槽仍占用",
+        all(b["occupied_by"] is None for b in r1_board)
+        and any(b["slot_index"] == 0 and b["status"] == "withdrawn"
+               and b["claim_uid"] == "V-s_fb-003" and b["last_status"] == "withdrawn"
+               for b in r1_board)
+        and all(b["status"] == "free" for b in r1_board if b["slot_index"] != 0)
+        and all(b["occupied_by"] for b in r2_board)
+        and any(b["slot_index"] == 0 and b["status"] == "active"
+                and b["occupied_by"] == "CL-s_fb-001" and b["claim_uid"] == "V-s_fb-002"
+                and b["last_status"] == "active"
+                for b in r2_board)
+        and len(d_doses) == 2
+        and d_doses[0]["status"] == "consumed" and d_doses[0]["claim_uid"] == "V-s_fb-002"
+        and d_doses[1]["status"] == "free" and d_doses[1]["claim_uid"] is None,
+        f"R1={[(b['slot_index'], b['status'], b['claim_uid']) for b in r1_board]} "
+        f"R2={[(b['slot_index'], b['occupied_by']) for b in r2_board]} "
+        f"D_doses={[(b['dose_no'], b['status'], b['claim_uid']) for b in d_doses]}",
+    )
+
+    report.check(
+        "简单复盘主终态账本不变量无问题且场景审计为空",
+        ms["invariant_problems"] == [] and fb["main_audit_problems"] == [],
+        f"problems={ms['invariant_problems']} audit={fb['main_audit_problems']}",
+    )
+    report.check(
+        "同刻批次两种通知序（receipt_first/close_first）认领集合完全一致",
+        fb["order_identical"] is True,
+        f"orders={ {k: v['edge_keys'] for k, v in fb['orders'].items()} }",
+    )
+    clean = fb["clean_patched"]
+    report.check(
+        "去掉撤回的干净重放与独立参照逐连线一致（D→R2 第1天、D→R1 第2天）且审计干净",
+        clean["reference_match"] is True and clean["audit_problems"] == []
+        and clean["summary"]["edge_keys"] == [
+            ["s_fb", 1, "bee_fb", "D", "R2"],
+            ["s_fb", 2, "bee_fb", "D", "R1"],
+        ],
+        f"keys={clean['summary']['edge_keys']} ref={clean['reference_keys']}",
+    )
+    leg = fb["legacy"]
+    leg_codes = {v["code"] for v in leg["violations"]}
+    report.check(
+        "旧实现对简单样例如期失败：1 条重复连线 + duplicate_fruit/pollen_slot_reused",
+        leg["fails_as_expected"] is True and leg["duplicate_count"] == 1
+        and leg["edge_count"] == 3
+        and {"duplicate_fruit", "pollen_slot_reused"} <= leg_codes,
+        f"codes={sorted(leg_codes)} edges={leg['edge_count']}",
+    )
+
+    for season_id, expected, legacy_edges in (("s_2024", 8, 9), ("s_2025", 3, 4)):
+        meadow_report = run_replay_report(
+            {"script_id": "meadow_redeliver", "season_id": season_id,
+             "order": ORDER_RECEIPT_FIRST})
+        msum = meadow_report["main_summary"]
+        mclean = meadow_report["clean_patched"]
+        mleg = meadow_report["legacy"]
+        mleg_codes = {v["code"] for v in mleg["violations"]}
+        report.check(
+            f"草地 {season_id} 账本复盘：干净重放 {expected} 条与参照一致；主复盘 "
+            f"{expected} 边/{expected} 种子、1 重复回执、不变量空、两通知序一致、审计空",
+            mclean["reference_match"] is True and mclean["audit_problems"] == []
+            and mclean["summary"]["active_edges"] == expected
+            and msum["active_edges"] == expected and msum["seeds"] == expected
+            and msum["duplicate_receipts"] == 1
+            and msum["invariant_problems"] == []
+            and meadow_report["order_identical"] is True
+            and meadow_report["main_audit_problems"] == [],
+            f"clean={mclean['summary']['active_edges']} main={msum['active_edges']}/"
+            f"{msum['seeds']} dup={msum['duplicate_receipts']} "
+            f"problems={msum['invariant_problems']} audit={meadow_report['main_audit_problems']}",
+        )
+        report.check(
+            f"草地 {season_id} 旧实现如期失败：{legacy_edges} 边，含 L4 花位重复占用、"
+            "重复结实与同一供粉槽二次引用",
+            mleg["fails_as_expected"] is True and mleg["duplicate_count"] == 1
+            and mleg["edge_count"] == legacy_edges
+            and {"slot_double_occupancy", "duplicate_fruit", "pollen_slot_reused"} <= mleg_codes,
+            f"codes={sorted(mleg_codes)} edges={mleg['edge_count']}",
+        )
+
+    mr24 = run_replay_report({"script_id": "meadow_redeliver", "season_id": "s_2024",
+                              "order": ORDER_RECEIPT_FIRST})
+    close_step = _ledger_step(mr24, "close_bloom")
+    l4_by_order = {
+        order_name: [k for k in summary["edge_keys"]
+                     if k[1] == 8 and k[3] == "L2" and k[4] == "L4"]
+        for order_name, summary in mr24["orders"].items()
+    }
+    report.check(
+        "最后一株花抵达即闭合（L4 第8天同 tick）：关闭通知步本身零连线变化，"
+        "两种通知序下 L4 均恰有 1 条 L2→L4 有效认领，不多算果实",
+        close_step is not None and close_step["diff"]["added_edges"] == []
+        and close_step["diff"]["removed_edges"] == []
+        and all(len(keys) == 1 for keys in l4_by_order.values())
+        and all(keys[0][2] == "S1" for keys in l4_by_order.values() if keys),
+        f"close_diff={close_step['diff'] if close_step else None} l4_by_order={l4_by_order}",
+    )
+
+    boundary = practice_boundary()
+    ops_ttl2 = build_script(SCRIPT_TIMELINE, boundary, boundary.seasons[0])
+    sess_ttl2 = run_session(boundary, boundary.seasons[0], ops_ttl2)
+    last_ttl2 = sess_ttl2.snapshots[-1]["season"]
+    # 末次投递 V-s_practice-002 的回执在其自身步骤（时间线末尾另有 harvest 步）
+    visit2_step = next(s for s in sess_ttl2.snapshots
+                       if any(r["uid"] == "V-s_practice-002" and r["op"] == "deliver"
+                              for r in s["receipts"]))
+    v2_receipt = [r for r in visit2_step["receipts"]
+                  if r["uid"] == "V-s_practice-002" and r["op"] == "deliver"][-1]
+    report.check(
+        "旧练习样例在账本时间线复测：TTL=2（最后一次访问恰好过期）仍为 0 连线，"
+        "末次投递回执 pollen_expired",
+        len(last_ttl2["edges"]) == 0 and v2_receipt["outcome"] == "pollen_expired",
+        f"edges={len(last_ttl2['edges'])} outcome={v2_receipt['outcome']} "
+        f"detail={v2_receipt['detail']}",
+    )
+
+    boundary3 = clone_with_ttl(boundary, 3)
+    ops_ttl3 = build_script(SCRIPT_TIMELINE, boundary3, boundary3.seasons[0])
+    sess_ttl3 = run_session(boundary3, boundary3.seasons[0], ops_ttl3)
+    last_ttl3 = sess_ttl3.snapshots[-1]["season"]
+    sr3 = sess_ttl3.final_season_result()
+    res3 = ScenarioResult(
+        scenario_id=boundary3.id, scenario_name=boundary3.name, policy="ledger-claim",
+        combo_id=None, released_group_ids=[g.id for g in boundary3.groups], seasons=[sr3])
+    trace3 = res3.trace_seed(sr3.seeds[0].seed_id) if sr3.seeds else None
+    report.check(
+        "旧练习样例 TTL=3 账本复测：恰好 D→R 一条连线，收获种子可回查供体 D 与事件 V-s_practice-002",
+        len(last_ttl3["edges"]) == 1
+        and last_ttl3["edges"][0]["donor_plant_id"] == "D"
+        and last_ttl3["edges"][0]["recipient_plant_id"] == "R"
+        and trace3 is not None and trace3["pollen_load"]["source_plant_id"] == "D"
+        and trace3["visit"]["visit_id"] == "V-s_practice-002",
+        f"edges={[(e['donor_plant_id'], e['recipient_plant_id']) for e in last_ttl3['edges']]} "
+        f"trace={trace3['pollen_load']['source_plant_id'] if trace3 else None}",
+    )
+
+    scripts = script_catalog()
+    report.check(
+        "复盘脚本目录提供 3 个脚本（简单反馈 / 两片草地 / 当前时间线）且均支持两种通知序",
+        [s["id"] for s in scripts] == ["duplicate_feedback", "meadow_redeliver", "ledger_timeline"]
+        and all(s["order_options"] == ["receipt_first", "close_first"] for s in scripts),
+        f"scripts={[s['id'] for s in scripts]}",
+    )
+
+
 def run_practice_report() -> dict[str, Any]:
     report = AssertionReport()
 
@@ -241,6 +475,8 @@ def run_practice_report() -> dict[str, Any]:
         len(ref_edges) == 11,
         f"reference edges={len(ref_edges)}",
     )
+
+    _ledger_replay_section(report)
 
     return {
         "title": "授粉配对练习断言：最后一次访问恰好过期 + 供体可追溯",

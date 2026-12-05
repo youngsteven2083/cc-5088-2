@@ -97,6 +97,95 @@
         </div>
       </div>
 
+      <!-- ===== 花株账本复盘台：重送 / 撤回 / 同刻通知序 / 新旧对照 ===== -->
+      <div class="replay-card" id="replay-card">
+        <div class="replay-head">
+          <div class="replay-title">
+            <h2>花株账本复盘台 <span class="replay-format">pollination-ledger/1</span></h2>
+            <p class="hint">访花事件先由<b>花株账本认领</b>（事件 UID 唯一 + 花期纪元花位唯一 + 花粉剂量槽唯一），收获后果实系统才按真正受粉的花位生成种子。可逐步复看、单独选取有效连线、切换同刻通知序，并对照旧实现的重复结实。</p>
+          </div>
+          <div class="replay-guided">
+            <button type="button" class="primary" id="replay-guide-simple">① 简单样例先跑通</button>
+            <button type="button" id="replay-guide-meadow">② 换两片错时草地</button>
+          </div>
+        </div>
+
+        <div class="replay-controls">
+          <div class="control replay-field">
+            <label for="replay-script-select">复盘脚本</label>
+            <select id="replay-script-select"></select>
+          </div>
+          <div class="control replay-field replay-season-field">
+            <label for="replay-season-select">季别 / 草地</label>
+            <select id="replay-season-select"></select>
+          </div>
+          <div class="control replay-field">
+            <label>花期关闭与回执同刻 · 通知序</label>
+            <div class="segmented" id="replay-order-switch">
+              <button type="button" data-order="receipt_first" class="active">回执先到</button>
+              <button type="button" data-order="close_first">关闭先到</button>
+            </div>
+          </div>
+          <div class="control replay-field replay-playback-field">
+            <label>逐步复看 <span id="replay-step-counter" class="replay-counter">0 / 0</span></label>
+            <div class="btn-row replay-btn-row">
+              <button id="replay-reset" type="button" title="回到第一步">⏮</button>
+              <button id="replay-prev" type="button">◀ 上一步</button>
+              <button id="replay-next" type="button" class="primary">下一步 ▶</button>
+              <button id="replay-play" type="button">▶ 自动播放</button>
+            </div>
+          </div>
+          <div class="control replay-field replay-edge-field">
+            <label for="replay-edge-select">单独选取有效授粉连线</label>
+            <select id="replay-edge-select"><option value="">— 点击地图连线，或在此选择 —</option></select>
+          </div>
+          <div class="control replay-field replay-legacy-field">
+            <label class="inline-check"><input type="checkbox" id="replay-show-legacy"> 叠加旧实现重复连线（红色虚线）</label>
+          </div>
+        </div>
+
+        <div class="replay-chips" id="replay-chips" aria-label="步骤时间轴"></div>
+
+        <div class="replay-body">
+          <div class="replay-map-col">
+            <div class="map-wrap replay-map-wrap">
+              <svg id="replay-svg" viewBox="0 0 1000 720" preserveAspectRatio="xMidYMid meet" role="img"
+                   aria-label="账本逐步复看地图"></svg>
+            </div>
+            <div class="replay-step-line" id="replay-step-line"></div>
+            <div class="replay-diff" id="replay-diff"></div>
+          </div>
+          <div class="replay-side">
+            <div class="replay-verdict" id="replay-verdict"></div>
+            <div class="panel replay-trace-panel">
+              <h3>所选有效连线 · 账本谱系回查</h3>
+              <div id="replay-trace" class="trace-detail">
+                <p class="muted">在复看地图上点击一条有效连线，或用上方下拉框单独选取；此处展示 连线 → 账本认领 → 访花回执 → 花粉剂量槽 → 供体 的完整谱系。</p>
+              </div>
+            </div>
+            <div class="replay-boards">
+              <div class="replay-board">
+                <h4>花位占用板（花期纪元 × 花位）</h4>
+                <div id="replay-slots" class="board-grid"></div>
+              </div>
+              <div class="replay-board">
+                <h4>花粉剂量槽板（认领即刻消耗）</h4>
+                <div id="replay-doses" class="board-grid"></div>
+              </div>
+            </div>
+            <details class="replay-tradeoff">
+              <summary>设计权衡：按花粉实例撤销 vs 绑定花期花序</summary>
+              <ul id="replay-tradeoff"></ul>
+            </details>
+          </div>
+        </div>
+
+        <div class="replay-log">
+          <h4>认领 / 回执日志（截至当前步）</h4>
+          <ol id="replay-log-list" class="event-log"></ol>
+        </div>
+      </div>
+
       <div class="stats-bar" id="stats-bar"></div>
 
       <div class="bottom-panels">

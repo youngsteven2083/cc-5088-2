@@ -780,6 +780,130 @@
           ]
         }
       ]
+    },
+    {
+      "scenario_id": "duplicate_visit_feedback",
+      "policy": "fcfs",
+      "reference_edge_count": 2,
+      "engine_edge_count": 2,
+      "match": true,
+      "audit_problems": [],
+      "reference_edges": [
+        {
+          "edge_seq": 1,
+          "season_id": "s_fb",
+          "day": 1,
+          "pollinator_id": "bee_fb",
+          "pollinator_name": "反馈蜂 F1",
+          "group_id": "g_fb",
+          "donor_plant_id": "D",
+          "donor_plant_name": "供体株 D（白三叶 · 2 个花粉剂量槽）",
+          "donor_species_id": "clover",
+          "recipient_plant_id": "R2",
+          "recipient_plant_name": "另一株受体 R2（野豌豆 · 唯一花位）",
+          "recipient_species_id": "vetch",
+          "slot_index": 0,
+          "load_id": "R-L-000-001",
+          "collected_day": 0,
+          "pollen_age_days": 1,
+          "ttl_days": 4,
+          "semantic_key": [
+            "s_fb",
+            1,
+            "bee_fb",
+            "D",
+            "R2"
+          ]
+        },
+        {
+          "edge_seq": 2,
+          "season_id": "s_fb",
+          "day": 2,
+          "pollinator_id": "bee_fb",
+          "pollinator_name": "反馈蜂 F1",
+          "group_id": "g_fb",
+          "donor_plant_id": "D",
+          "donor_plant_name": "供体株 D（白三叶 · 2 个花粉剂量槽）",
+          "donor_species_id": "clover",
+          "recipient_plant_id": "R1",
+          "recipient_plant_name": "末次受体 R1（百脉根 · 2 个花位）",
+          "recipient_species_id": "trefoil",
+          "slot_index": 0,
+          "load_id": "R-L-000-001",
+          "collected_day": 0,
+          "pollen_age_days": 2,
+          "ttl_days": 4,
+          "semantic_key": [
+            "s_fb",
+            2,
+            "bee_fb",
+            "D",
+            "R1"
+          ]
+        }
+      ]
+    },
+    {
+      "scenario_id": "duplicate_visit_feedback",
+      "policy": "optimal",
+      "reference_edge_count": 2,
+      "engine_edge_count": 2,
+      "match": true,
+      "audit_problems": [],
+      "reference_edges": [
+        {
+          "edge_seq": 1,
+          "season_id": "s_fb",
+          "day": 1,
+          "pollinator_id": "bee_fb",
+          "pollinator_name": "反馈蜂 F1",
+          "group_id": "g_fb",
+          "donor_plant_id": "D",
+          "donor_plant_name": "供体株 D（白三叶 · 2 个花粉剂量槽）",
+          "donor_species_id": "clover",
+          "recipient_plant_id": "R2",
+          "recipient_plant_name": "另一株受体 R2（野豌豆 · 唯一花位）",
+          "recipient_species_id": "vetch",
+          "slot_index": 0,
+          "load_id": "R-L-000-001",
+          "collected_day": 0,
+          "pollen_age_days": 1,
+          "ttl_days": 4,
+          "semantic_key": [
+            "s_fb",
+            1,
+            "bee_fb",
+            "D",
+            "R2"
+          ]
+        },
+        {
+          "edge_seq": 2,
+          "season_id": "s_fb",
+          "day": 2,
+          "pollinator_id": "bee_fb",
+          "pollinator_name": "反馈蜂 F1",
+          "group_id": "g_fb",
+          "donor_plant_id": "D",
+          "donor_plant_name": "供体株 D（白三叶 · 2 个花粉剂量槽）",
+          "donor_species_id": "clover",
+          "recipient_plant_id": "R1",
+          "recipient_plant_name": "末次受体 R1（百脉根 · 2 个花位）",
+          "recipient_species_id": "trefoil",
+          "slot_index": 0,
+          "load_id": "R-L-000-001",
+          "collected_day": 0,
+          "pollen_age_days": 2,
+          "ttl_days": 4,
+          "semantic_key": [
+            "s_fb",
+            2,
+            "bee_fb",
+            "D",
+            "R1"
+          ]
+        }
+      ]
     }
   ]
 }

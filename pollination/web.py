@@ -18,6 +18,7 @@ from .model import Scenario
 from .engine import run_scenario
 from .reference import compare_result, audit_result, reference_edges
 from .practice import run_practice_report
+from .ledger import run_replay_report, script_catalog
 from . import samples as samples_mod
 
 WEBUI_DIR = Path(__file__).resolve().parent / "webui"
@@ -109,6 +110,8 @@ class PollinationHandler(BaseHTTPRequestHandler):
                 self._api_simulate(body)
             elif path == "/api/practice/run":
                 self._send_json(run_practice_report())
+            elif path == "/api/ledger/replay":
+                self._send_json(run_replay_report(body))
             elif path == "/api/samples/save":
                 self._api_save_sample(body)
             else:
@@ -129,6 +132,9 @@ class PollinationHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/reference":
             self._send_json(reference_overview())
+            return
+        if path == "/api/ledger/scripts":
+            self._send_json({"scripts": script_catalog()})
             return
         if path == "/api/samples":
             self._send_json({"samples": samples_mod.list_samples()})

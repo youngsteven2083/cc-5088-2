@@ -1,0 +1,426 @@
+{
+  "format": "pollination-sample/1",
+  "name": "重复访问反馈：一份花粉不得多次结实（账本样例）",
+  "scenario_id": "duplicate_visit_feedback",
+  "scenario_name": "重复访问反馈：一份花粉不得多次结实（账本样例）",
+  "saved_at": "2026-12-05T07:27:17+00:00",
+  "scenario": {
+    "schema": "pollination-scenario/1",
+    "id": "duplicate_visit_feedback",
+    "name": "重复访问反馈：一份花粉不得多次结实（账本样例）",
+    "description": "最小复现样例：同一末次访花事件在花期关闭同刻被通知总线重送。旧实现没有事件身份账本，把重送当成新访花/重发成功回执，令 D 花粉的同一剂量槽第二次结实、重复多算 R1 花位；修补后访问事件先由花株账本按事件 UID 认领（重送只返回既有认领），果实系统在收获时才按真正受粉的花位生成种子。撤回末次访花后，其种子谱系与 R1 花位占用一起补偿消退，另一株 R2 已形成的果实（D→R2）不受影响。",
+    "pollen_ttl_days": 4,
+    "default_policy": "fcfs",
+    "species": [
+      {
+        "id": "clover",
+        "name": "白车轴草（供体 D 的物种）",
+        "color": "#7cb342",
+        "self_compatible": false
+      },
+      {
+        "id": "trefoil",
+        "name": "百脉根（末次受体 R1）",
+        "color": "#ffb300",
+        "self_compatible": false
+      },
+      {
+        "id": "vetch",
+        "name": "野豌豆（另一株受体 R2）",
+        "color": "#7e57c2",
+        "self_compatible": false
+      }
+    ],
+    "compatibility": {
+      "links": [
+        {
+          "a": "clover",
+          "b": "trefoil",
+          "ok": true,
+          "note": "白三叶花粉可配百脉根 R1"
+        },
+        {
+          "a": "clover",
+          "b": "vetch",
+          "ok": true,
+          "note": "白三叶花粉可配野豌豆 R2"
+        },
+        {
+          "a": "vetch",
+          "b": "trefoil",
+          "ok": false,
+          "note": "R2 上采集的野豌豆花粉不能配 R1"
+        }
+      ]
+    },
+    "seasons": [
+      {
+        "id": "s_fb",
+        "name": "反馈季 · 重复访问账本",
+        "habitat": {
+          "id": "h_fb",
+          "name": "反馈练习栖地",
+          "pollen_ttl_days": 4,
+          "rain_days": [],
+          "temperature_c": 21.0,
+          "wind_ms": 1.0,
+          "note": "晴暖无雨、花粉时效 4 天；三株花同在第 0–2 天开花，第 2 天为花期关闭日。"
+        },
+        "plots": [
+          {
+            "id": "plot_fb",
+            "name": "反馈地块（供体 D + 受体 R1/R2）",
+            "plants": [
+              {
+                "id": "D",
+                "species_id": "clover",
+                "plot_id": "plot_fb",
+                "name": "供体株 D（白三叶 · 2 个花粉剂量槽）",
+                "slots": 1,
+                "pollen_doses": 2,
+                "x": 0.18,
+                "y": 0.52
+              },
+              {
+                "id": "R1",
+                "species_id": "trefoil",
+                "plot_id": "plot_fb",
+                "name": "末次受体 R1（百脉根 · 2 个花位）",
+                "slots": 2,
+                "pollen_doses": 2,
+                "x": 0.72,
+                "y": 0.3
+              },
+              {
+                "id": "R2",
+                "species_id": "vetch",
+                "plot_id": "plot_fb",
+                "name": "另一株受体 R2（野豌豆 · 唯一花位）",
+                "slots": 1,
+                "pollen_doses": 2,
+                "x": 0.74,
+                "y": 0.74
+              }
+            ],
+            "x": 0.05,
+            "y": 0.12,
+            "w": 0.9,
+            "h": 0.8
+          }
+        ],
+        "bloom_windows": [
+          {
+            "plant_id": "D",
+            "start_day": 0,
+            "end_day": 2
+          },
+          {
+            "plant_id": "R1",
+            "start_day": 0,
+            "end_day": 2
+          },
+          {
+            "plant_id": "R2",
+            "start_day": 0,
+            "end_day": 2
+          }
+        ]
+      }
+    ],
+    "groups": [
+      {
+        "id": "g_fb",
+        "name": "反馈蜂群（单只访花者 F1）",
+        "arrival_day": 0,
+        "description": "路线：第0天 D 采粉 → 第1天 R2 结实 → 第2天花期末日末次落访 R1。",
+        "pollinators": [
+          {
+            "id": "bee_fb",
+            "name": "反馈蜂 F1",
+            "color": "#ec407a",
+            "route": [
+              {
+                "day": 0,
+                "plant_id": "D"
+              },
+              {
+                "day": 1,
+                "plant_id": "R2"
+              },
+              {
+                "day": 2,
+                "plant_id": "R1"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "combos": [],
+    "practice": null
+  },
+  "result": {
+    "result_version": "pollination-result/1",
+    "scenario_id": "duplicate_visit_feedback",
+    "scenario_name": "重复访问反馈：一份花粉不得多次结实（账本样例）",
+    "policy": "fcfs",
+    "combo_id": null,
+    "released_group_ids": [
+      "g_fb"
+    ],
+    "seasons": [
+      {
+        "season_id": "s_fb",
+        "season_name": "反馈季 · 重复访问账本",
+        "combo_id": null,
+        "policy": "fcfs",
+        "habitat": {
+          "id": "h_fb",
+          "name": "反馈练习栖地",
+          "pollen_ttl_days": 4,
+          "rain_days": [],
+          "temperature_c": 21.0,
+          "wind_ms": 1.0,
+          "note": "晴暖无雨、花粉时效 4 天；三株花同在第 0–2 天开花，第 2 天为花期关闭日。"
+        },
+        "effective_ttl_days": 4,
+        "windows": [
+          {
+            "plant_id": "D",
+            "start_day": 0,
+            "end_day": 2,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true
+            }
+          },
+          {
+            "plant_id": "R1",
+            "start_day": 0,
+            "end_day": 2,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true
+            }
+          },
+          {
+            "plant_id": "R2",
+            "start_day": 0,
+            "end_day": 2,
+            "in_bloom_map": {
+              "0": true,
+              "1": true,
+              "2": true
+            }
+          }
+        ],
+        "visits": [
+          {
+            "visit_id": "V-s_fb-001",
+            "pollinator_id": "bee_fb",
+            "pollinator_name": "反馈蜂 F1",
+            "group_id": "g_fb",
+            "day": 0,
+            "order": 0,
+            "plant_id": "D",
+            "plant_name": "供体株 D（白三叶 · 2 个花粉剂量槽）",
+            "species_id": "clover",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "no_pollen",
+            "detail": "该访花者此前未采集过花粉",
+            "candidate_load_ids": [],
+            "load_id": null,
+            "edge_id": null
+          },
+          {
+            "visit_id": "V-s_fb-002",
+            "pollinator_id": "bee_fb",
+            "pollinator_name": "反馈蜂 F1",
+            "group_id": "g_fb",
+            "day": 1,
+            "order": 1,
+            "plant_id": "R2",
+            "plant_name": "另一株受体 R2（野豌豆 · 唯一花位）",
+            "species_id": "vetch",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 另一株受体 R2（野豌豆 · 唯一花位） 第 1 个有效花位，使用负载 L-s_fb-001（供体 供体株 D（白三叶 · 2 个花粉剂量槽））",
+            "candidate_load_ids": [
+              "L-s_fb-001"
+            ],
+            "load_id": "L-s_fb-001",
+            "edge_id": "E-s_fb-0001"
+          },
+          {
+            "visit_id": "V-s_fb-003",
+            "pollinator_id": "bee_fb",
+            "pollinator_name": "反馈蜂 F1",
+            "group_id": "g_fb",
+            "day": 2,
+            "order": 2,
+            "plant_id": "R1",
+            "plant_name": "末次受体 R1（百脉根 · 2 个花位）",
+            "species_id": "trefoil",
+            "in_bloom": true,
+            "rain_skipped": false,
+            "result": "effective",
+            "detail": "占用 末次受体 R1（百脉根 · 2 个花位） 第 1 个有效花位，使用负载 L-s_fb-001（供体 供体株 D（白三叶 · 2 个花粉剂量槽））",
+            "candidate_load_ids": [
+              "L-s_fb-001"
+            ],
+            "load_id": "L-s_fb-001",
+            "edge_id": "E-s_fb-0002"
+          }
+        ],
+        "loads": [
+          {
+            "load_id": "L-s_fb-001",
+            "pollinator_id": "bee_fb",
+            "pollinator_name": "反馈蜂 F1",
+            "source_plant_id": "D",
+            "source_plant_name": "供体株 D（白三叶 · 2 个花粉剂量槽）",
+            "source_species_id": "clover",
+            "collected_day": 0,
+            "ttl_days": 4,
+            "doses": 2,
+            "doses_remaining": 0,
+            "expired_day": 4
+          },
+          {
+            "load_id": "L-s_fb-002",
+            "pollinator_id": "bee_fb",
+            "pollinator_name": "反馈蜂 F1",
+            "source_plant_id": "R2",
+            "source_plant_name": "另一株受体 R2（野豌豆 · 唯一花位）",
+            "source_species_id": "vetch",
+            "collected_day": 1,
+            "ttl_days": 4,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 5
+          },
+          {
+            "load_id": "L-s_fb-003",
+            "pollinator_id": "bee_fb",
+            "pollinator_name": "反馈蜂 F1",
+            "source_plant_id": "R1",
+            "source_plant_name": "末次受体 R1（百脉根 · 2 个花位）",
+            "source_species_id": "trefoil",
+            "collected_day": 2,
+            "ttl_days": 4,
+            "doses": 2,
+            "doses_remaining": 2,
+            "expired_day": 6
+          }
+        ],
+        "edges": [
+          {
+            "edge_id": "E-s_fb-0001",
+            "season_id": "s_fb",
+            "day": 1,
+            "order": 1,
+            "visit_id": "V-s_fb-002",
+            "pollinator_id": "bee_fb",
+            "pollinator_name": "反馈蜂 F1",
+            "group_id": "g_fb",
+            "donor_plant_id": "D",
+            "donor_plant_name": "供体株 D（白三叶 · 2 个花粉剂量槽）",
+            "donor_species_id": "clover",
+            "recipient_plant_id": "R2",
+            "recipient_plant_name": "另一株受体 R2（野豌豆 · 唯一花位）",
+            "recipient_species_id": "vetch",
+            "slot_index": 0,
+            "load_id": "L-s_fb-001",
+            "collected_day": 0,
+            "pollen_age_days": 1,
+            "ttl_days": 4,
+            "policy": "fcfs",
+            "seed_id": "SD-s_fb-0001"
+          },
+          {
+            "edge_id": "E-s_fb-0002",
+            "season_id": "s_fb",
+            "day": 2,
+            "order": 2,
+            "visit_id": "V-s_fb-003",
+            "pollinator_id": "bee_fb",
+            "pollinator_name": "反馈蜂 F1",
+            "group_id": "g_fb",
+            "donor_plant_id": "D",
+            "donor_plant_name": "供体株 D（白三叶 · 2 个花粉剂量槽）",
+            "donor_species_id": "clover",
+            "recipient_plant_id": "R1",
+            "recipient_plant_name": "末次受体 R1（百脉根 · 2 个花位）",
+            "recipient_species_id": "trefoil",
+            "slot_index": 0,
+            "load_id": "L-s_fb-001",
+            "collected_day": 0,
+            "pollen_age_days": 2,
+            "ttl_days": 4,
+            "policy": "fcfs",
+            "seed_id": "SD-s_fb-0002"
+          }
+        ],
+        "seeds": [
+          {
+            "seed_id": "SD-s_fb-0001",
+            "edge_id": "E-s_fb-0001",
+            "season_id": "s_fb",
+            "recipient_plant_id": "R2",
+            "recipient_plant_name": "另一株受体 R2（野豌豆 · 唯一花位）",
+            "slot_index": 0,
+            "donor_plant_id": "D",
+            "donor_plant_name": "供体株 D（白三叶 · 2 个花粉剂量槽）",
+            "pollinator_id": "bee_fb",
+            "pollinator_name": "反馈蜂 F1",
+            "visit_id": "V-s_fb-002",
+            "day": 1
+          },
+          {
+            "seed_id": "SD-s_fb-0002",
+            "edge_id": "E-s_fb-0002",
+            "season_id": "s_fb",
+            "recipient_plant_id": "R1",
+            "recipient_plant_name": "末次受体 R1（百脉根 · 2 个花位）",
+            "slot_index": 0,
+            "donor_plant_id": "D",
+            "donor_plant_name": "供体株 D（白三叶 · 2 个花粉剂量槽）",
+            "pollinator_id": "bee_fb",
+            "pollinator_name": "反馈蜂 F1",
+            "visit_id": "V-s_fb-003",
+            "day": 2
+          }
+        ],
+        "stats": {
+          "visit_total": 3,
+          "effective_edges": 2,
+          "seeds": 2,
+          "loads_collected": 3,
+          "pollen_doses_total": 6,
+          "pollen_doses_consumed": 2,
+          "pollen_doses_remaining": 4,
+          "reason_counts": {
+            "no_pollen": 1,
+            "effective": 2
+          }
+        },
+        "notes": [
+          "当季栖地覆盖花粉时效为 4 天",
+          "花期最后一天为第 2 天（含当日抵达的新蜂群）"
+        ]
+      }
+    ]
+  },
+  "reference_check": {
+    "match": true,
+    "engine_count": 2,
+    "reference_count": 2,
+    "only_in_engine": [],
+    "only_in_reference": []
+  },
+  "audit_problems": []
+}

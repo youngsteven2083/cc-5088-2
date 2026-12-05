@@ -3,7 +3,7 @@
   "name": "两片错时开花的草地（独立样例）",
   "scenario_id": "staggered_meadows",
   "scenario_name": "两片错时开花的草地（独立样例）",
-  "saved_at": "2026-12-05T05:08:49+00:00",
+  "saved_at": "2026-12-05T07:27:17+00:00",
   "scenario": {
     "schema": "pollination-scenario/1",
     "id": "staggered_meadows",
